@@ -1,8 +1,19 @@
+/**
+ * The report editor.
+ *
+ * Left: everything the agency does before sending (what to check, the words,
+ * approval, the link). Right: exactly what the client will see, rendered by
+ * the same component as the share link and the PDF, so there is no drift.
+ *
+ * Deliberately not a drag-and-drop canvas: the report is one page with four
+ * numbers (CLAUDE.md, rule 7). What changes month to month is the words.
+ */
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportView } from "@/components/ReportView";
 import { PrintButton } from "@/components/PrintButton";
-import { Field, TextArea, formCard, ghostButton, primaryButton } from "@/components/form";
+import { Field, TextArea, ghostButton, primaryButton } from "@/components/form";
 import { getReport, listAccounts, valuesFor } from "@/db/queries";
 import { AlertList } from "@/components/Alerts";
 import { detectAlerts } from "@/domain/alerts";
@@ -32,110 +43,225 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const draft = draftWords.bind(null, id);
   const share = toggleShare.bind(null, id, !report.shareEnabled);
   const shareOptions = saveShareOptions.bind(null, id);
+  const approved = report.status === "approved";
 
   return (
-    <div style={{ padding: "28px 32px 60px", maxWidth: 1200, margin: "0 auto" }}>
-      <div className="no-print" style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", justifyContent: "space-between" }}>
-        <Link href={`/clients/${report.clientId}`} style={{ ...ghostButton, textDecoration: "none", display: "inline-block" }}>
-          ← {props.client.name}
-        </Link>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <form action={share}>
-            <button type="submit" style={ghostButton}>
-              {report.shareEnabled ? "Turn link off" : "Create share link"}
-            </button>
-          </form>
-          <PrintButton style={primaryButton} />
+    <div style={{ minHeight: "100vh" }}>
+      <header
+        className="no-print editor-bar"
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 10,
+          background: "var(--card)",
+          borderBottom: "1px solid var(--line)",
+          padding: "12px 32px",
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 16,
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0 }}>
+          <Link href={`/clients/${report.clientId}`} className="text-link" style={{ fontSize: 15, color: "var(--body)", whiteSpace: "nowrap" }}>
+            ← {props.client.name}
+          </Link>
+          <span aria-hidden="true" style={{ width: 1, height: 20, background: "var(--line)" }} />
+          <strong style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 800, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+            {report.periodLabel} report
+          </strong>
+          <StatusPill approved={approved} />
         </div>
-      </div>
+        <PrintButton style={primaryButton} />
+      </header>
 
-      {report.shareEnabled && report.shareToken && (
-        <section className="no-print" style={{ ...formCard, marginTop: 16 }}>
-          <p style={{ margin: 0, fontSize: 15, color: "var(--muted)" }}>
-            Live at <code style={{ color: "var(--ink)" }}>/r/{report.shareToken}</code> — opens with no account and no editing.
-            Switching the link off kills the URL immediately; switching it back on restores the same one.
-          </p>
-          <form action={shareOptions} style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end", marginTop: 16 }}>
-            <div style={{ flex: "1 1 220px" }}>
-              <Field
-                name="passphrase"
-                label="Passphrase"
-                type="password"
-                hint={report.sharePasswordHash ? "Set. Type a new one to change it." : "Optional. Without one, anyone with the link can open it."}
-              />
+      <div className="editor-grid" style={{ display: "flex", alignItems: "flex-start", gap: 24, padding: "24px 32px 64px", maxWidth: 1600, margin: "0 auto" }}>
+        <aside
+          className="no-print editor-panel"
+          style={{ flex: "0 0 420px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16, position: "sticky", top: 88 }}
+        >
+          {alerts.length > 0 && (
+            <section style={{ ...panel, background: "#fffaf3", borderColor: "#f2dec4" }}>
+              <h2 style={{ fontSize: 18 }}>Worth a look before you send</h2>
+              <p style={{ margin: "4px 0 16px", fontSize: 14, color: "var(--body)" }}>
+                For you, not the client. None of this appears on their report.
+              </p>
+              <AlertList alerts={alerts} />
+            </section>
+          )}
+
+          <section style={panel}>
+            <div style={{ display: "flex", gap: 12, justifyContent: "space-between", alignItems: "baseline" }}>
+              <h2 style={{ fontSize: 18 }}>The words</h2>
+              {!props.dormant && (
+                <form action={draft}>
+                  <button type="submit" style={{ ...ghostButton, fontSize: 14, padding: "8px 12px" }}>
+                    Draft with Claude
+                  </button>
+                </form>
+              )}
             </div>
-            <label style={{ display: "flex", gap: 9, alignItems: "center", fontSize: 15, paddingBottom: 12 }}>
-              <input type="checkbox" name="allowPdf" defaultChecked={report.shareAllowPdf} />
-              Let them save a PDF
-            </label>
-            {report.sharePasswordHash && (
-              <label style={{ display: "flex", gap: 9, alignItems: "center", fontSize: 15, paddingBottom: 12 }}>
-                <input type="checkbox" name="clearPassphrase" />
-                Remove passphrase
-              </label>
+            <p style={{ margin: "4px 0 20px", fontSize: 14, lineHeight: 1.5, color: "var(--body)" }}>
+              Claude drafts from the figures on this report and nothing else, so no number in the text can be invented. You edit
+              it, you sign it.
+            </p>
+
+            {props.dormant && (
+              <p style={{ margin: "0 0 20px", fontSize: 14, lineHeight: 1.5, color: "var(--ink-orange)" }}>
+                Nothing was spent this month, so there is nothing to draft. The report says so instead.
+              </p>
             )}
-            <button type="submit" style={{ ...ghostButton, marginBottom: 2 }}>
-              Save link options
-            </button>
-          </form>
-        </section>
-      )}
 
-      {alerts.length > 0 && (
-        <section className="no-print" style={{ ...formCard, marginTop: 18, borderColor: "#f2dec4" }}>
-          <h2>Worth a look before you send</h2>
-          <p style={{ margin: "8px 0 14px", fontSize: 15, color: "var(--muted)" }}>
-            For you, not the client. None of this appears on their report.
-          </p>
-          <AlertList alerts={alerts} />
-        </section>
-      )}
+            <form action={save} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <TextArea
+                name="summary"
+                label="The “In short” line"
+                hint="The blue banner under the title. One or two sentences."
+                defaultValue={report.summary}
+                rows={4}
+              />
+              <TextArea
+                name="observation"
+                label="What the figures show"
+                hint="Small print in the idea card."
+                defaultValue={report.observation}
+                rows={2}
+              />
+              <TextArea
+                name="action"
+                label="What we are doing about it"
+                defaultValue={report.action}
+                rows={2}
+                hint="The big line in the idea card. Yours to write: Claude never fills this in, it cannot see what you have already changed."
+              />
+              <Field name="byline" label="Signed by" defaultValue={report.byline ?? "Written with AI, checked by "} />
 
-      <section className="no-print" style={{ ...formCard, marginTop: 18 }}>
-        <h2>The words</h2>
-        <p style={{ margin: "8px 0 16px", fontSize: 15, color: "var(--muted)" }}>
-          Claude drafts from the figures on this report and nothing else, so no number in the text can be invented. You edit
-          it, you sign it.
-        </p>
+              <label
+                style={{
+                  display: "flex",
+                  gap: 12,
+                  alignItems: "flex-start",
+                  padding: "16px",
+                  borderRadius: "var(--r-sm)",
+                  background: "var(--field)",
+                  border: "1px solid var(--line)",
+                  cursor: "pointer",
+                }}
+              >
+                <input type="checkbox" name="approved" defaultChecked={approved} style={{ width: 18, height: 18, marginTop: 1, accentColor: "var(--navy)" }} />
+                <span>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>Approved, ready to send</span>
+                  <span style={{ display: "block", fontSize: 14, color: "var(--body)", marginTop: 4 }}>
+                    I checked the numbers and the words.
+                  </span>
+                </span>
+              </label>
 
-        {props.dormant ? (
-          <p style={{ fontSize: 15, color: "var(--ink-orange)" }}>
-            Nothing was spent this month, so there is nothing to draft. The report says so instead.
-          </p>
-        ) : (
-          <form action={draft} style={{ marginBottom: 18 }}>
-            <button type="submit" style={ghostButton}>
-              Draft with Claude
-            </button>
-          </form>
-        )}
+              <button type="submit" style={{ ...primaryButton, width: "100%" }}>
+                Save
+              </button>
+            </form>
+          </section>
 
-        <form action={save} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <TextArea name="summary" label="The “In short” line" defaultValue={report.summary} rows={3} />
-          <TextArea name="observation" label="What the figures show" defaultValue={report.observation} rows={2} />
-          <TextArea
-            name="action"
-            label="What we are doing about it"
-            defaultValue={report.action}
-            rows={2}
-            hint="Yours to write. Claude never fills this in — it cannot see what you have already changed."
-          />
-          <Field name="byline" label="Signed by" defaultValue={report.byline ?? "Written with AI, checked by "} />
-          <label style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 16 }}>
-            <input type="checkbox" name="approved" defaultChecked={report.status === "approved"} />
-            Approved — ready to send
-          </label>
-          <div>
-            <button type="submit" style={primaryButton}>
-              Save
-            </button>
+          <section style={panel}>
+            <div style={{ display: "flex", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <h2 style={{ fontSize: 18 }}>Share link</h2>
+                <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--body)" }}>
+                  {report.shareEnabled ? "On. Opens with no account and no editing." : "Off. Nobody can open this report."}
+                </p>
+              </div>
+              <form action={share}>
+                <button type="submit" style={{ ...ghostButton, fontSize: 14, padding: "8px 12px", whiteSpace: "nowrap" }}>
+                  {report.shareEnabled ? "Turn link off" : "Create share link"}
+                </button>
+              </form>
+            </div>
+
+            {report.shareEnabled && report.shareToken && (
+              <>
+                <div
+                  style={{
+                    marginTop: 16,
+                    padding: "10px 12px",
+                    borderRadius: "var(--r-sm)",
+                    background: "var(--field)",
+                    border: "1px solid var(--line)",
+                    fontSize: 14,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  <code style={{ color: "var(--ink)" }}>/r/{report.shareToken}</code>
+                </div>
+                <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--muted)" }}>
+                  Turning the link off kills it at once; turning it back on restores the same one.
+                </p>
+                <form action={shareOptions} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
+                  <Field
+                    name="passphrase"
+                    label="Passphrase"
+                    type="password"
+                    hint={report.sharePasswordHash ? "Set. Type a new one to change it." : "Optional. Without one, anyone with the link can open it."}
+                  />
+                  <label style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15 }}>
+                    <input type="checkbox" name="allowPdf" defaultChecked={report.shareAllowPdf} style={{ accentColor: "var(--navy)" }} />
+                    Let them save a PDF
+                  </label>
+                  {report.sharePasswordHash && (
+                    <label style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15 }}>
+                      <input type="checkbox" name="clearPassphrase" style={{ accentColor: "var(--navy)" }} />
+                      Remove passphrase
+                    </label>
+                  )}
+                  <div>
+                    <button type="submit" style={{ ...ghostButton, fontSize: 14, padding: "8px 12px" }}>
+                      Save link options
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
+          </section>
+        </aside>
+
+        <main style={{ flex: "1 1 auto", minWidth: 0 }}>
+          <div className="no-print" style={{ fontSize: 14, color: "var(--body)", margin: "0 0 8px 4px" }}>
+            What {props.client.name} will see
           </div>
-        </form>
-      </section>
-
-      <div style={{ marginTop: 24 }}>
-        <ReportView {...props} />
+          <div className="preview-frame" style={{ background: "var(--bg)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)" }}>
+            <ReportView {...props} />
+          </div>
+        </main>
       </div>
     </div>
+  );
+}
+
+const panel: React.CSSProperties = {
+  background: "var(--card)",
+  border: "1px solid var(--line)",
+  borderRadius: "var(--r-lg)",
+  padding: "20px 24px 24px",
+};
+
+function StatusPill({ approved }: { approved: boolean }) {
+  return (
+    <span
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        fontSize: 14,
+        color: approved ? "var(--ink-blue)" : "var(--body)",
+        background: approved ? "var(--chip)" : "var(--neutral-chip)",
+        borderRadius: 14,
+        padding: "4px 12px",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: approved ? "var(--blue)" : "var(--muted)" }} />
+      {approved ? "Approved" : "Draft, not sent"}
+    </span>
   );
 }

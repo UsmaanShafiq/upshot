@@ -31,7 +31,7 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   fontSize: 16,
   color: "var(--ink)",
-  background: "var(--field)",
+  background: "var(--card)",
   border: "1px solid var(--field-line)",
   borderRadius: "var(--r-sm)",
   padding: "12px 14px",

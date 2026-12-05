@@ -247,11 +247,11 @@ function MetricRowView({ row, last }: { row: MetricRow; last: boolean }) {
         borderBottom: last ? 0 : "1px solid var(--rule)",
       }}
     >
-      <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+      <div style={{ flex: "1 1 220px", minWidth: 0 }}>
         <strong style={{ fontSize: 19, fontWeight: 600, color: "var(--ink)" }}>{row.def.label}</strong>
         <span style={{ display: "block", fontSize: 15, color: "var(--body)", marginTop: 4 }}>{row.def.hint}</span>
       </div>
-      <div style={{ flex: "1 1 260px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ flex: "1 1 200px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
         <span style={{ height: 16, borderRadius: 4, background: "var(--grey-bar)", width: `${row.previousWidth}%`, display: "block" }} />
         <span style={{ height: 16, borderRadius: 4, background: "var(--blue)", width: `${row.currentWidth}%`, display: "block" }} />
       </div>
@@ -259,7 +259,7 @@ function MetricRowView({ row, last }: { row: MetricRow; last: boolean }) {
         <span style={{ display: "block", fontSize: 19, color: "var(--body)" }}>{row.previousText}</span>
         <strong style={{ display: "block", fontSize: 20, fontWeight: 700, color: "var(--ink)", marginTop: 4 }}>{row.currentText}</strong>
       </div>
-      <div className="metric-chip" style={{ flex: "0 0 176px" }}>
+      <div className="metric-chip" style={{ flex: "0 0 150px" }}>
         <span
           className="num"
           style={{ ...pill, display: "inline-block", fontSize: 18, fontWeight: 600, borderRadius: 20, padding: "8px 18px" }}
