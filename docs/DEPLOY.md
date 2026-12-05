@@ -13,6 +13,9 @@ database, added from inside Vercel so the connection is set up for you.
      unique. Without it the app refuses to open.
    - `ANTHROPIC_API_KEY`: optional, for the "Draft with Claude" button.
    - `GOOGLE_SERVICE_ACCOUNT_JSON`: optional, for GA4 (docs/GA4.md).
+   - `CRON_SECRET`: any long random string. Turns on the nightly figure pull
+     (03:00 UTC, set in `vercel.json`); Vercel sends it automatically. Without
+     it the pull does nothing.
 4. Press **Deploy**. This first deploy **stops with "DATABASE_URL is not
    set"**. That is expected: the database comes next.
 
@@ -32,6 +35,14 @@ database, added from inside Vercel so the connection is set up for you.
 3. **Clients > Add client**, then add their months.
 
 The database starts empty: no sample clients.
+
+## Nightly figure pull
+
+Every night Vercel calls `/api/cron/sync`, which pulls last month and this
+month from every connected account (GA4 today; Google Ads and Meta once they
+are approved). It only refreshes numbers: reports are still approved and sent
+by hand. Results show under each client's **Data sources**, with any error.
+Vercel's **Cron Jobs** tab shows each run.
 
 ## Optional: your own address
 

@@ -11,7 +11,7 @@
  * — a partial report that names its gap beats no report.
  */
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { adAccounts, facts } from "@/db/schema";
 import { ga4 } from "./ga4";
@@ -88,12 +88,33 @@ export async function syncAccount(accountId: string, period: string): Promise<Sy
   }
 }
 
-/** Every connected account on one client, for one month. */
+/** Every connected account on one client, for one month. Removed accounts are skipped. */
 export async function syncClient(clientId: string, period: string): Promise<SyncOutcome[]> {
-  const accounts = await db.select().from(adAccounts).where(eq(adAccounts.clientId, clientId));
+  const accounts = await db
+    .select()
+    .from(adAccounts)
+    .where(and(eq(adAccounts.clientId, clientId), isNull(adAccounts.disabledAt), ne(adAccounts.provider, "manual")));
   const outcomes: SyncOutcome[] = [];
   for (const account of accounts) {
     outcomes.push(await syncAccount(account.id, period));
+  }
+  return outcomes;
+}
+
+/**
+ * Every connected account on every client, for each period given. One account
+ * failing is recorded against it and the rest carry on.
+ */
+export async function syncEverything(periods: string[]): Promise<SyncOutcome[]> {
+  const accounts = await db
+    .select()
+    .from(adAccounts)
+    .where(and(isNull(adAccounts.disabledAt), ne(adAccounts.provider, "manual")));
+  const outcomes: SyncOutcome[] = [];
+  for (const period of periods) {
+    for (const account of accounts) {
+      outcomes.push(await syncAccount(account.id, period));
+    }
   }
   return outcomes;
 }

@@ -84,7 +84,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           justifyContent: "space-between",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px 16px", minWidth: 0, flexWrap: "wrap" }}>
           <Link href={`/clients/${report.clientId}`} className="text-link" style={{ fontSize: 15, color: "var(--body)", whiteSpace: "nowrap" }}>
             ← {props.client.name}
           </Link>

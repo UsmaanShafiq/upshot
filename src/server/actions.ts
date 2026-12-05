@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -10,6 +10,7 @@ import { syncClient } from "@/connectors";
 import { getReport } from "@/db/queries";
 import { assembleReport, draftableFigures } from "./assemble";
 import { draftReport } from "@/domain/summary";
+import { CsvProblem, readAdsCsv, type CsvFigures } from "@/domain/csv";
 import { hashPassphrase } from "./share";
 
 function text(form: FormData, key: string): string {
@@ -168,20 +169,30 @@ export async function saveMonth(clientId: string, form: FormData) {
     );
   }
 
+  await ensureReport(clientId, period, text(form, "periodLabel"), text(form, "comparedLabel"));
+
+  revalidatePath(`/clients/${clientId}`);
+  revalidatePath("/");
+}
+
+/**
+ * The report for a client's month, created if it is not there yet. A report
+ * keeps the comparison it was given: saving figures again must not quietly
+ * switch a year-on-year report back to last month.
+ */
+async function ensureReport(clientId: string, period: string, periodLabel = "", comparedLabel = "") {
   const existing = await db
     .select()
     .from(reports)
     .where(and(eq(reports.clientId, clientId), eq(reports.period, period)))
     .limit(1);
 
-  // A report keeps the comparison it was given: saving the figures again
-  // must not quietly switch a year-on-year report back to last month.
   const mode = existing.length === 0 ? "month" : comparisonOf(existing[0]);
   const comparison = comparisonFor(period, mode);
   const labels = {
     comparedTo: comparison.comparedTo,
-    periodLabel: text(form, "periodLabel") || comparison.periodLabel,
-    comparedLabel: text(form, "comparedLabel") || comparison.comparedLabel,
+    periodLabel: periodLabel || (existing[0]?.periodLabel ?? comparison.periodLabel),
+    comparedLabel: comparedLabel || (existing[0]?.comparedLabel ?? comparison.comparedLabel),
   };
 
   if (existing.length === 0) {
@@ -189,9 +200,66 @@ export async function saveMonth(clientId: string, form: FormData) {
   } else {
     await db.update(reports).set(labels).where(eq(reports.id, existing[0].id));
   }
+}
+
+/**
+ * One channel's month from a Google Ads or Meta CSV export. Replaces only the
+ * hand-entered orders and spend for that channel and month; visitors and the
+ * other channels are left alone.
+ */
+export async function importCsv(clientId: string, form: FormData) {
+  const period = periodFrom(form, "csv_period");
+  const channel = text(form, "csv_channel");
+  const file = form.get("csv_file");
+  const back = (message: string, ok = false) =>
+    redirect(`/clients/${clientId}?${ok ? "imported" : "importError"}=${encodeURIComponent(message)}#import`);
+
+  if (!channel) back("Choose which channel the file is for.");
+  if (!(file instanceof File) || file.size === 0) back("Choose a CSV file.");
+  const upload = file as File;
+  if (upload.size > 2_000_000) back("That file is over 2 MB. Export the campaign report only.");
+
+  const [client] = await db.select().from(clients).where(eq(clients.id, clientId)).limit(1);
+  if (!client) back("Client not found.");
+
+  let figures: CsvFigures;
+  try {
+    figures = readAdsCsv(new Uint8Array(await upload.arrayBuffer()));
+  } catch (error) {
+    if (error instanceof CsvProblem) back(error.message);
+    throw error;
+  }
+  // No currency conversion, ever: a file in another currency is refused.
+  if (figures!.currency && figures!.currency !== client.currencyCode) {
+    back(`This file is in ${figures!.currency}, but ${client.name} reports in ${client.currencyCode}. Export it in ${client.currencyCode}.`);
+  }
+
+  const { orders, spend, rows } = figures!;
+  await db
+    .delete(facts)
+    .where(
+      and(
+        eq(facts.clientId, clientId),
+        eq(facts.period, period),
+        eq(facts.channel, channel),
+        eq(facts.source, "manual"),
+        inArray(facts.metricKey, ["orders", "spend"]),
+      ),
+    );
+  await db.insert(facts).values(
+    [
+      { metricKey: "orders", value: orders },
+      { metricKey: "spend", value: spend },
+    ].map((f) => ({ clientId, period, channel, metricKey: f.metricKey, value: String(f.value), source: "manual" as const })),
+  );
+  await ensureReport(clientId, period);
 
   revalidatePath(`/clients/${clientId}`);
   revalidatePath("/");
+  back(
+    `${channel}, ${monthAndYear(period)}: ${orders} orders, ${client.currencyCode} ${spend.toFixed(2)} spend, from ${rows} campaign row${rows === 1 ? "" : "s"}.`,
+    true,
+  );
 }
 
 export async function saveWords(reportId: string, form: FormData) {

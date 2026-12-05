@@ -6,7 +6,8 @@ import { SESSION_COOKIE, verifySession } from "@/server/auth";
  * the whole point of sharing — a client opens one without an account. They are
  * protected by an unguessable token and a per-report switch instead.
  */
-const PUBLIC = [/^\/login$/, /^\/r\/[^/]+$/];
+// The cron route checks its own secret (CRON_SECRET) instead of the password.
+const PUBLIC = [/^\/login$/, /^\/r\/[^/]+$/, /^\/api\/cron\/sync$/];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

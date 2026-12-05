@@ -47,7 +47,7 @@ Numbers are typed in by hand. This is deliberate: API approvals take weeks and h
 
 Named refusals, not nice-to-haves.
 
-1. **No scheduled jobs and no auto-sending.** Report generation and sending are triggered by hand.
+1. **No auto-sending.** Reports are approved and sent by hand. The one scheduled job is a nightly figure pull (`/api/cron/sync`, `vercel.json`): it refreshes numbers from connected accounts for last month and this month, and never approves, drafts or sends anything.
 2. **No client-facing OAuth onboarding.** Accounts are connected by the RTC owner, or figures are dropped in manually.
 3. **No multi-user roles, permissions, or client login portal.** Reports leave as a PDF or a read-only link.
 4. No drill-down from a metric into campaigns or ad groups. The report is a verdict, not a dashboard — the moment a client can drill in, it becomes one.

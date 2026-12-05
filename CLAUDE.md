@@ -68,7 +68,9 @@ These are the product, not preferences. Changing one needs a conversation.
 
 Say so rather than helpfully adding them:
 
-- Scheduled auto-sending. Reports are triggered by hand.
+- Scheduled auto-sending. Reports are triggered by hand. (A nightly *figure
+  pull* exists — `src/app/api/cron/sync/route.ts`, guarded by `CRON_SECRET` —
+  but it only fetches numbers; nothing is approved or sent by it.)
 - Client-facing OAuth onboarding. Accounts are connected by the RTC owner.
 - Multi-user roles, permissions, a client login portal.
 - Drill-down from a metric into campaigns or ad groups. The report is a verdict,

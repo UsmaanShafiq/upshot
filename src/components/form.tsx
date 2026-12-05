@@ -132,3 +132,16 @@ export function Select({
     </div>
   );
 }
+
+export function FileField({ name, label, accept, hint }: { name: string; label: string; accept?: string; hint?: string }) {
+  const id = `f_${name}`;
+  return (
+    <div>
+      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 600, marginBottom: 7 }}>
+        {label}
+      </label>
+      <input id={id} name={name} type="file" accept={accept} required style={{ ...inputStyle, padding: "9px 12px" }} />
+      {hint && <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--muted)" }}>{hint}</p>}
+    </div>
+  );
+}

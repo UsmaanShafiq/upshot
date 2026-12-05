@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/Shell";
-import { Field, Select, ghostButton, primaryButton } from "@/components/form";
+import { Field, FileField, Select, ghostButton, primaryButton } from "@/components/form";
 import { getClient, goalsFor, listAccounts, listReports, metricsForClient } from "@/db/queries";
-import { addAccount, removeAccount, saveGoal, saveMetricWording, saveMonth, syncNow, updateClient } from "@/server/actions";
+import { addAccount, importCsv, removeAccount, saveGoal, saveMetricWording, saveMonth, syncNow, updateClient } from "@/server/actions";
 import { timeAgo } from "@/server/share";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +20,15 @@ const PROVIDER_NAMES: Record<string, string> = {
   google_business: "Google Business Profile",
 };
 
-export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ClientPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ imported?: string; importError?: string }>;
+}) {
   const { id } = await params;
+  const { imported, importError } = await searchParams;
   const client = await getClient(id);
   if (!client) notFound();
 
@@ -36,6 +43,10 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const setWording = saveMetricWording.bind(null, id);
   const addAccountHere = addAccount.bind(null, id);
   const syncHere = syncNow.bind(null, id);
+  const importHere = importCsv.bind(null, id);
+  const channelNames = Array.from(
+    new Set(["Google Ads", "Facebook and Instagram", ...accounts.filter((a) => a.provider !== "ga4" && a.provider !== "manual").map((a) => a.label)]),
+  );
 
   return (
     <Shell active="/clients">
@@ -213,6 +224,34 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </form>
       </section>
 
+      <section id="import" style={{ ...card, marginTop: 24, padding: "28px 32px" }}>
+        <h2>Upload an ads export</h2>
+        <p style={{ margin: "8px 0 0", fontSize: 15, color: "var(--body)", maxWidth: 680 }}>
+          Instead of typing: in Google Ads or Meta Ads Manager, open the campaigns for one month and download the report as
+          CSV. Orders and spend for that channel are read from it and replace what was typed for that month.
+        </p>
+        {imported && (
+          <p role="status" style={{ ...notice, background: "var(--tint)", color: "var(--ink-blue)" }}>
+            Imported. {imported}
+          </p>
+        )}
+        {importError && (
+          <p role="alert" style={{ ...notice, background: "var(--warn-bg)", color: "var(--ink-orange)" }}>
+            Not imported. {importError}
+          </p>
+        )}
+        <form action={importHere} style={{ ...grid, marginTop: 20, alignItems: "end" }}>
+          <Field name="csv_period" label="Month" type="month" required />
+          <Select name="csv_channel" label="Channel" options={channelNames.map((c) => ({ value: c, label: c }))} />
+          <FileField name="csv_file" label="CSV file" accept=".csv,.tsv,text/csv" />
+          <div>
+            <button type="submit" style={primaryButton}>
+              Upload
+            </button>
+          </div>
+        </form>
+      </section>
+
       <div className="two-col" style={{ display: "flex", flexWrap: "wrap", gap: 24, marginTop: 24, alignItems: "flex-start" }}>
         <section style={{ ...card, flex: "1 1 380px", padding: "28px 32px" }}>
           <h2>Monthly targets</h2>
@@ -319,4 +358,12 @@ const linkButton: React.CSSProperties = {
   fontSize: 13,
   color: "var(--muted)",
   cursor: "pointer",
+};
+
+const notice: React.CSSProperties = {
+  margin: "16px 0 0",
+  padding: "12px 16px",
+  borderRadius: "var(--r-sm)",
+  fontSize: 15,
+  lineHeight: 1.5,
 };
