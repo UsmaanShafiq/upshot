@@ -19,7 +19,7 @@
 export function PrintButton({ style }: { style?: React.CSSProperties }) {
   return (
     <button type="button" onClick={() => window.print()} style={style}>
-      Save as PDF
+      Download PDF
     </button>
   );
 }

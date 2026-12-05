@@ -39,7 +39,7 @@ export async function assembleReport(report: Report): Promise<ReportViewProps | 
     valuesFor(client.id, comparedTo),
     channelValuesFor(client.id, period),
     goalsFor(client.id, period),
-    historyFor(client.id, "orders"),
+    historyFor(client.id, "visitors"),
   ]);
 
   const currency = client.currencyCode;
@@ -63,6 +63,7 @@ export async function assembleReport(report: Report): Promise<ReportViewProps | 
     agency: { name: agency.name, accent: agency.accent, footerNote: agency.footerNote },
     client: { name: client.name, trade: client.trade, currencyCode: currency },
     report: {
+      period,
       periodLabel: report.periodLabel,
       comparedLabel: report.comparedLabel,
       summary: report.summary,
@@ -73,7 +74,9 @@ export async function assembleReport(report: Report): Promise<ReportViewProps | 
     rows,
     goals: goalProgress(definitions, currentValues, targets, currency),
     channels,
-    history,
+    // The trend runs up to this report's month, never past it: an October
+    // report reopened in December must not show November's figures.
+    history: history.filter((p) => String(p.period) <= period).slice(-12),
     dormant: isDormant(currentValues),
   };
 }

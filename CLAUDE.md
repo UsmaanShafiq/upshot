@@ -14,7 +14,7 @@ agency on it.
 
 ## Who maintains it, and what that forces
 
-Damir, with Claude's help, alone. Nobody at RTC writes full-stack TypeScript
+The RTC Digital Solutions owner, with Claude's help, alone. Nobody at RTC writes full-stack TypeScript
 daily. Budget is $0–20/month.
 
 So: no dependency that breaks on its own schedule, no service that needs a
@@ -69,7 +69,7 @@ These are the product, not preferences. Changing one needs a conversation.
 Say so rather than helpfully adding them:
 
 - Scheduled auto-sending. Reports are triggered by hand.
-- Client-facing OAuth onboarding. Accounts are connected by Damir.
+- Client-facing OAuth onboarding. Accounts are connected by the RTC owner.
 - Multi-user roles, permissions, a client login portal.
 - Drill-down from a metric into campaigns or ad groups. The report is a verdict,
   not a dashboard — the moment a client can drill in, it becomes one.
@@ -89,6 +89,26 @@ in the Cloud Console with brand verification first). Meta needs app review for
 
 **Neither application has been submitted.** This is the critical path and it is
 not a code problem. Do not build around it.
+
+## Design
+
+The client report follows the approved **S8 "this month vs last month"** design.
+Tokens live in `src/app/globals.css`; do not invent new colours.
+
+- Logo colours: navy `#033479` only on the primary button and the idea
+  headline; sky blue `#009EFF` for the current period; medium blue `#0068C6`
+  for chart lines and small labels.
+- **Google is always sky blue, Facebook / Instagram always soft orange
+  `#F4B266`**, in every chart. Problems are orange, never red.
+- Headings Almarai 800, body Inter. Numbers use tabular figures (`.num`).
+- Every number shows what it is compared with and whether higher or lower is
+  better.
+- Cards: 20px radius; the two chart cards use the navy-tinted `--shadow`,
+  which is dropped in print because Chrome turns shadows into images.
+- UI passes follow the unslop skill by Damir Sokolovsky (@heydamir,
+  https://github.com/heydamir/unslop, CC BY 4.0): no gradients, glows, emoji,
+  uppercase tracked labels or exclamation marks. Where unslop and S8 disagree
+  (S8 uses 800-weight Almarai headings), the approved S8 wins.
 
 ## Traps already hit
 

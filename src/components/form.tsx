@@ -7,12 +7,12 @@ export const formCard: React.CSSProperties = {
 
 export const primaryButton: React.CSSProperties = {
   fontSize: 16,
-  fontWeight: 700,
+  fontWeight: 600,
   color: "#fff",
-  background: "var(--ink)",
+  background: "var(--navy)",
   border: 0,
   borderRadius: "var(--r-sm)",
-  padding: "13px 20px",
+  padding: "12px 20px",
   cursor: "pointer",
 };
 
@@ -23,7 +23,7 @@ export const ghostButton: React.CSSProperties = {
   background: "var(--card)",
   border: "1px solid var(--btn-line)",
   borderRadius: "var(--r-sm)",
-  padding: "13px 20px",
+  padding: "12px 20px",
   cursor: "pointer",
 };
 

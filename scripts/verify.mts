@@ -80,8 +80,8 @@ console.log("\n5b. Passphrase-protected share link");
 
   const open = await page("/r/verify-token-xyz");
   check("unprotected link still opens straight away", open.includes("Booked consultations"));
-  check("PDF button present where allowed", open.includes("Save as PDF"));
-  check("PDF button absent where disallowed", !locked.includes("Save as PDF"));
+  check("PDF button present where allowed", open.includes("Download PDF"));
+  check("PDF button absent where disallowed", !locked.includes("Download PDF"));
 }
 
 console.log("\n6. Print boundary");

@@ -72,14 +72,5 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
   const props = await assembleReport(report);
   if (!props) notFound();
 
-  return (
-    <>
-      {report.shareAllowPdf && (
-        <div className="no-print" style={{ display: "flex", justifyContent: "flex-end", padding: "20px 34px 0", maxWidth: 1120, margin: "0 auto" }}>
-          <PrintButton style={primaryButton} />
-        </div>
-      )}
-      <ReportView {...props} />
-    </>
-  );
+  return <ReportView {...props} actions={report.shareAllowPdf ? <PrintButton style={primaryButton} /> : undefined} />;
 }

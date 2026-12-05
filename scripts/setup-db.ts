@@ -41,10 +41,14 @@ async function run(exec: Runner) {
   }
 }
 
-/** Joe's Bakery, three months, internally consistent — channel totals reconcile. */
+/**
+ * Joe's Bakery: twelve months of visitors, four of ads, internally consistent
+ * (channel totals reconcile). The October report carries sample words so the
+ * design can be reviewed; they are what a person would type, not a draft.
+ */
 const SEED = `
 insert into agency_settings (id, name, accent)
-values (1, 'RTC Reports', '#0E9CF5')
+values (1, 'RTC Reports', '#009EFF')
 on conflict (id) do nothing;
 
 insert into clients (id, name, trade, currency_code)
@@ -52,10 +56,18 @@ values ('11111111-1111-4111-8111-111111111111', 'Joe''s Bakery', 'Bakery · Boca
 on conflict do nothing;
 
 insert into facts (client_id, period, channel, metric_key, value, source) values
-  ('11111111-1111-4111-8111-111111111111','2026-07-01',null,'visitors',9100,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2025-11-01',null,'visitors',7200,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2025-12-01',null,'visitors',7600,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-01-01',null,'visitors',6900,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-02-01',null,'visitors',7800,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-03-01',null,'visitors',8400,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-04-01',null,'visitors',8900,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-05-01',null,'visitors',9300,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-06-01',null,'visitors',9100,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-07-01',null,'visitors',9800,'manual'),
   ('11111111-1111-4111-8111-111111111111','2026-07-01','Google Ads','orders',95,'manual'),
   ('11111111-1111-4111-8111-111111111111','2026-07-01','Google Ads','spend',1360,'manual'),
-  ('11111111-1111-4111-8111-111111111111','2026-08-01',null,'visitors',9600,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2026-08-01',null,'visitors',10200,'manual'),
   ('11111111-1111-4111-8111-111111111111','2026-08-01','Google Ads','orders',100,'manual'),
   ('11111111-1111-4111-8111-111111111111','2026-08-01','Google Ads','spend',1430,'manual'),
   ('11111111-1111-4111-8111-111111111111','2026-08-01','Facebook and Instagram','orders',42,'manual'),
@@ -77,6 +89,13 @@ insert into reports (client_id, period, compared_to, period_label, compared_labe
   ('11111111-1111-4111-8111-111111111111','2026-09-01','2026-08-01','September','August','draft'),
   ('11111111-1111-4111-8111-111111111111','2026-10-01','2026-09-01','October','September','draft')
 on conflict do nothing;
+
+update reports set
+  summary = 'October beat September on 3 of 4 numbers, and the 4th (spending) went down, which is also good. Each order got 22% cheaper.',
+  observation = 'Google brought in 74% of orders on 61% of the spend.',
+  action = 'Move $300 from Facebook to Google search.',
+  byline = 'Written with AI, checked by Sara'
+where client_id = '11111111-1111-4111-8111-111111111111' and period = '2026-10-01' and summary is null;
 
 insert into goals (client_id, metric_key, target) values
   ('11111111-1111-4111-8111-111111111111','orders',175)

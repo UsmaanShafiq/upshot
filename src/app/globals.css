@@ -1,44 +1,51 @@
 /**
- * Design tokens.
+ * Design tokens: the approved S8 design, in the RTC logo colours.
  *
- * The chart orange is #E6953F, not the #F4A861 in the original mockup. The
- * original failed a colourblind-safe lightness check and sat at 1.93:1 against
- * the page. This value is visually the same warmth and clears every adjacent
- * pair separation test against the blue. Text on coloured marks uses the
- * darker --ink-orange / --ink-blue, because bar fills and legible text have
- * different contrast requirements.
+ * Navy (#033479) is used sparingly: the primary button and the idea headline
+ * only. Sky blue (#009EFF) is the highlight: the current period and Google.
+ * Facebook / Instagram is always soft orange, never red, so a client
+ * recognises a channel by colour in every chart. Text on coloured marks uses
+ * the darker --ink-blue / --ink-orange, because a bar fill and legible text
+ * have different contrast requirements.
  */
 
 :root {
-  --bg: #f7f8fa;
+  --bg: #fcfcfd;
   --card: #ffffff;
-  --line: #e8eaee;
-  --rule: #eff1f4;
+  --line: #dcdcde;
+  --rule: #edf2f8;
 
-  --ink: #0c2152;
-  --body: #3c4555;
-  --muted: #5b6472;
-  --faint: #8a94a3;
+  --ink: #1c1e2e;
+  --body: #3d4160;
+  --muted: #5a5f7a;
+  --faint: #6b7088;
 
-  --blue: #0e9cf5;
-  --blue-deep: #1a6fc4;
-  --ink-blue: #0a5ca8;
-  --tint: #e9f3fe;
+  --navy: #033479;
+  --blue: #009eff;
+  --blue-deep: #0068c6;
+  --ink-blue: #00539c;
+  --tint: #eaf5ff;
+  --chip: #e0f2ff;
+  --area-hi: #9fd8ff;
 
-  --grey-bar: #d8dde4;
-  --orange: #e6953f;
-  --ink-orange: #a05f15;
+  --grey-bar: #d5deea;
+  --orange: #f4b266;
+  --ink-orange: #a14a06;
   --warn-bg: #fdf0e2;
+  --neutral-chip: #eef1f5;
 
   --field: #f7f8fa;
-  --field-line: #e2e6ec;
-  --btn-line: #d5dae2;
+  --field-line: #dcdcde;
+  --btn-line: #d3d6de;
+
+  --shadow: 0 1px 2px rgba(3, 52, 121, 0.05), 0 12px 32px rgba(3, 52, 121, 0.07);
 
   --r-lg: 20px;
   --r-md: 16px;
   --r-sm: 10px;
 
   --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Almarai, Inter, system-ui, sans-serif;
 }
 
 * {
@@ -70,19 +77,67 @@ textarea {
   font-size: inherit;
 }
 
-h1 {
+h1,
+h2 {
   margin: 0;
-  font-size: 38px;
+  font-family: var(--font-display);
   font-weight: 800;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: 38px;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 h2 {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones: the report stacks, figures sit left under their bars, and the
+   trend chart keeps readable labels by scrolling sideways. */
+@media (max-width: 640px) {
+  .report {
+    padding: 24px 16px !important;
+    gap: 24px !important;
+  }
+
+  .report h1 {
+    font-size: 36px !important;
+  }
+
+  .report .card {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  .metric-values {
+    flex: 1 1 auto !important;
+    text-align: left !important;
+  }
+
+  .metric-chip {
+    flex: 0 0 auto !important;
+  }
+
+  /* rtl makes the scroll start at the right edge, so the current month is
+     what a phone shows first. The chart itself stays left to right. */
+  .chart-scroll {
+    overflow-x: auto;
+    direction: rtl;
+  }
+
+  .chart-scroll svg {
+    min-width: 560px;
+    direction: ltr;
+  }
 }
 
 /* Print: the PDF renderer loads the report route and prints it. Chrome gives
@@ -104,6 +159,13 @@ h2 {
 
   .no-print {
     display: none !important;
+  }
+
+  /* Chrome rasterises box-shadows into the PDF as images. A hairline keeps
+     the card edge and the text stays selectable. */
+  .report .card {
+    box-shadow: none !important;
+    border-color: var(--line) !important;
   }
 
   .report {

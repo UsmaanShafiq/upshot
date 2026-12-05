@@ -1,8 +1,8 @@
 # upshot
 
 **Status:** v1 built and verified · 6 December 2026 · not yet used on a real client
-**Owner:** Damir, RTC Digital Solutions
-**Maintainer in 6 months:** Damir, with Claude. Nobody at RTC writes full-stack TypeScript daily. Every decision below is weighted for that.
+**Owner:** RTC Digital Solutions
+**Maintainer in 6 months:** the RTC owner, with Claude. Nobody at RTC writes full-stack TypeScript daily. Every decision below is weighted for that.
 
 ---
 
@@ -48,7 +48,7 @@ Numbers are typed in by hand. This is deliberate: API approvals take weeks and h
 Named refusals, not nice-to-haves.
 
 1. **No scheduled jobs and no auto-sending.** Report generation and sending are triggered by hand.
-2. **No client-facing OAuth onboarding.** Accounts are connected by Damir, or figures are dropped in manually.
+2. **No client-facing OAuth onboarding.** Accounts are connected by the RTC owner, or figures are dropped in manually.
 3. **No multi-user roles, permissions, or client login portal.** Reports leave as a PDF or a read-only link.
 4. No drill-down from a metric into campaigns or ad groups. The report is a verdict, not a dashboard — the moment a client can drill in, it becomes one.
 5. No currency conversion. Ever.
@@ -57,7 +57,7 @@ Named refusals, not nice-to-haves.
 
 ## Rules
 
-**Sign-off.** The report holds in draft until Damir reviews and sends. Late is acceptable; unreviewed is not. Sending an unchecked AI summary under a human byline destroys the trust the byline exists to create. A monthly summary arriving on the 5th instead of the 3rd costs nothing.
+**Sign-off.** The report holds in draft until the RTC owner reviews and sends. Late is acceptable; unreviewed is not. Sending an unchecked AI summary under a human byline destroys the trust the byline exists to create. A monthly summary arriving on the 5th instead of the 3rd costs nothing.
 
 **Zero spend.** No AI narrative. A plain status card: "$0 spent this month — campaigns paused." Never let a model write insight about zeros.
 
