@@ -6,41 +6,51 @@ const NAV = [
   { href: "/settings", label: "Branding" },
 ];
 
+/**
+ * The agency-side frame. Quiet on purpose: the colour on these screens belongs
+ * to the figures, not to the navigation.
+ */
 export function Shell({ children, active }: { children: React.ReactNode; active?: string }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", minHeight: "100vh" }}>
+    <div className="shell" style={{ display: "flex", alignItems: "stretch", minHeight: "100vh" }}>
       <nav
-        className="no-print"
+        className="no-print shell-nav"
         style={{
-          flex: "1 1 232px",
-          minWidth: 0,
-          padding: "28px 18px",
+          flex: "0 0 240px",
+          padding: "24px 16px",
           background: "var(--card)",
           borderRight: "1px solid var(--line)",
           display: "flex",
           flexDirection: "column",
-          gap: 26,
+          gap: 32,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 10px" }}>
-          <span style={{ width: 28, height: 28, borderRadius: 8, background: "var(--blue)", display: "block" }} />
-          <strong style={{ fontSize: 18, fontWeight: 800, letterSpacing: "-0.02em" }}>upshot</strong>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 12px", textDecoration: "none" }}>
+          <Mark />
+          <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ink)" }}>
+            upshot
+          </span>
+        </Link>
+        <div className="shell-links" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {NAV.map((item) => {
             const on = active === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={on ? "page" : undefined}
+                className="nav-link"
                 style={{
                   textDecoration: "none",
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: on ? 600 : 500,
                   color: on ? "var(--ink-blue)" : "var(--body)",
                   background: on ? "var(--tint)" : "transparent",
-                  borderRadius: "var(--r-sm)",
-                  padding: "12px 14px",
+                  borderRadius: 8,
+                  height: 36,
+                  padding: "0 12px",
+                  display: "flex",
+                  alignItems: "center",
                 }}
               >
                 {item.label}
@@ -49,7 +59,19 @@ export function Shell({ children, active }: { children: React.ReactNode; active?
           })}
         </div>
       </nav>
-      <main style={{ flex: "999 1 560px", minWidth: 0, padding: "36px 40px" }}>{children}</main>
+      <main style={{ flex: "1 1 auto", minWidth: 0, padding: "40px 40px 64px" }}>
+        <div style={{ maxWidth: 1240, margin: "0 auto" }}>{children}</div>
+      </main>
     </div>
+  );
+}
+
+/** Two bars, last month and this month: the comparison the whole tool is about. */
+function Mark() {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x={3} y={10} width={7} height={11} rx={2} fill="var(--grey-bar)" />
+      <rect x={14} y={3} width={7} height={18} rx={2} fill="var(--blue)" />
+    </svg>
   );
 }

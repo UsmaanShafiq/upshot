@@ -97,6 +97,61 @@ update reports set
   byline = 'Written with AI, checked by Sara'
 where client_id = '11111111-1111-4111-8111-111111111111' and period = '2026-10-01' and summary is null;
 
+-- Four more sample clients so the overview has something to sort: one sent,
+-- one that slipped, one with a broken connection, one that went quiet.
+insert into clients (id, name, trade, currency_code) values
+  ('22222222-2222-4222-8222-222222222222', 'Bloom Dental', 'Dental clinic · Austin', 'USD'),
+  ('33333333-3333-4333-8333-333333333333', 'Harbor Yoga Studio', 'Yoga studio · San Diego', 'USD'),
+  ('44444444-4444-4444-8444-444444444444', 'Copper Kettle Café', 'Café · Leeds', 'GBP'),
+  ('55555555-5555-4555-8555-555555555555', 'Northside Plumbing', 'Plumbing · Denver', 'USD')
+on conflict do nothing;
+
+insert into facts (client_id, period, channel, metric_key, value, source) values
+  ('22222222-2222-4222-8222-222222222222','2026-09-01',null,'visitors',3100,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-09-01','Google Ads','orders',40,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-09-01','Google Ads','spend',1200,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-09-01','Facebook and Instagram','orders',12,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-09-01','Facebook and Instagram','spend',400,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-10-01',null,'visitors',3400,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-10-01','Google Ads','orders',46,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-10-01','Google Ads','spend',1180,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-10-01','Facebook and Instagram','orders',14,'manual'),
+  ('22222222-2222-4222-8222-222222222222','2026-10-01','Facebook and Instagram','spend',390,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-09-01',null,'visitors',5200,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-09-01','Google Ads','orders',60,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-09-01','Google Ads','spend',900,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-09-01','Facebook and Instagram','orders',30,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-09-01','Facebook and Instagram','spend',450,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-10-01',null,'visitors',4700,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-10-01','Google Ads','orders',44,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-10-01','Google Ads','spend',980,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-10-01','Facebook and Instagram','orders',18,'manual'),
+  ('33333333-3333-4333-8333-333333333333','2026-10-01','Facebook and Instagram','spend',520,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-09-01',null,'visitors',4100,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-09-01','Google Ads','orders',70,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-09-01','Google Ads','spend',640,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-09-01','Facebook and Instagram','orders',35,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-09-01','Facebook and Instagram','spend',380,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-10-01',null,'visitors',4300,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-10-01','Google Ads','orders',76,'manual'),
+  ('44444444-4444-4444-8444-444444444444','2026-10-01','Google Ads','spend',650,'manual'),
+  ('55555555-5555-4555-8555-555555555555','2026-09-01',null,'visitors',2300,'manual'),
+  ('55555555-5555-4555-8555-555555555555','2026-09-01','Google Ads','orders',22,'manual'),
+  ('55555555-5555-4555-8555-555555555555','2026-09-01','Google Ads','spend',880,'manual'),
+  ('55555555-5555-4555-8555-555555555555','2026-10-01',null,'visitors',2100,'manual')
+on conflict do nothing;
+
+insert into reports (client_id, period, compared_to, period_label, compared_label, status) values
+  ('22222222-2222-4222-8222-222222222222','2026-10-01','2026-09-01','October','September','approved'),
+  ('33333333-3333-4333-8333-333333333333','2026-10-01','2026-09-01','October','September','draft'),
+  ('44444444-4444-4444-8444-444444444444','2026-10-01','2026-09-01','October','September','draft'),
+  ('55555555-5555-4555-8555-555555555555','2026-10-01','2026-09-01','October','September','draft')
+on conflict do nothing;
+
+insert into ad_accounts (client_id, provider, external_id, label, currency_code, last_sync_error) values
+  ('44444444-4444-4444-8444-444444444444','meta_ads','act_20418833','Facebook and Instagram','GBP','meta_ads: the access token expired on 28 October')
+on conflict do nothing;
+
 insert into goals (client_id, metric_key, target) values
   ('11111111-1111-4111-8111-111111111111','orders',175)
 on conflict do nothing;

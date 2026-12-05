@@ -58,7 +58,9 @@ export function detectAlerts(input: AlertInput): Alert[] {
     });
   }
 
-  for (const row of input.rows) {
+  // When nothing ran, every metric falls with it. Those falls are the paused
+  // campaign restated, not separate problems, so the one cause is enough.
+  for (const row of input.wentQuiet ? [] : input.rows) {
     if (row.verdict !== "bad") continue;
     const magnitude = Math.abs(row.changePct);
     if (magnitude < WATCH_PCT) continue;
