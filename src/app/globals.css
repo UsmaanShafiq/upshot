@@ -1,0 +1,126 @@
+/**
+ * Design tokens.
+ *
+ * The chart orange is #E6953F, not the #F4A861 in the original mockup. The
+ * original failed a colourblind-safe lightness check and sat at 1.93:1 against
+ * the page. This value is visually the same warmth and clears every adjacent
+ * pair separation test against the blue. Text on coloured marks uses the
+ * darker --ink-orange / --ink-blue, because bar fills and legible text have
+ * different contrast requirements.
+ */
+
+:root {
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --line: #e8eaee;
+  --rule: #eff1f4;
+
+  --ink: #0c2152;
+  --body: #3c4555;
+  --muted: #5b6472;
+  --faint: #8a94a3;
+
+  --blue: #0e9cf5;
+  --blue-deep: #1a6fc4;
+  --ink-blue: #0a5ca8;
+  --tint: #e9f3fe;
+
+  --grey-bar: #d8dde4;
+  --orange: #e6953f;
+  --ink-orange: #a05f15;
+  --warn-bg: #fdf0e2;
+
+  --field: #f7f8fa;
+  --field-line: #e2e6ec;
+  --btn-line: #d5dae2;
+
+  --r-lg: 20px;
+  --r-md: 16px;
+  --r-sm: 10px;
+
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ink-blue);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+h1 {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Print: the PDF renderer loads the report route and prints it. Chrome gives
+   selectable text and real page breaks, unlike rasterising the page. */
+/**
+ * Chrome stamps the date and the page URL into the margin unless the page
+ * margin is zero — so a client's PDF would carry "http://localhost:3000" across
+ * its footer. Zero the @page margin and put the real margin on the content.
+ */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .report {
+    max-width: none;
+    margin: 0;
+    padding: 14mm 12mm;
+  }
+
+  /* Never split a metric row or a card across a page break. */
+  .metric-row,
+  .card,
+  section {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2 {
+    break-after: avoid;
+  }
+}

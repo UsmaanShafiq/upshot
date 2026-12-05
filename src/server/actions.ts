@@ -1,0 +1,286 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db } from "@/db";
+import { adAccounts, agencySettings, clients, facts, goals, metricDefs, reports } from "@/db/schema";
+import { syncClient } from "@/connectors";
+import { getReport } from "@/db/queries";
+import { assembleReport, draftableFigures } from "./assemble";
+import { draftReport } from "@/domain/summary";
+import { hashPassphrase } from "./share";
+
+function text(form: FormData, key: string): string {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function number(form: FormData, key: string): number {
+  const parsed = Number.parseFloat(text(form, key).replace(/[^0-9.\-]/g, ""));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/** "2026-10" from a month input, stored as the first of that month. */
+function periodFrom(form: FormData, key: string): string {
+  const raw = text(form, key);
+  if (/^\d{4}-\d{2}$/.test(raw)) return `${raw}-01`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const now = new Date();
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth()).padStart(2, "0")}-01`;
+}
+
+function monthBefore(period: string): string {
+  const date = new Date(`${period}T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+function monthName(period: string): string {
+  return new Date(`${period}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+}
+
+export async function createClient(form: FormData) {
+  const name = text(form, "name");
+  if (!name) return;
+  const [row] = await db
+    .insert(clients)
+    .values({
+      name,
+      trade: text(form, "trade") || null,
+      currencyCode: text(form, "currencyCode") || "USD",
+    })
+    .returning();
+  revalidatePath("/clients");
+  redirect(`/clients/${row.id}`);
+}
+
+export async function updateClient(clientId: string, form: FormData) {
+  await db
+    .update(clients)
+    .set({
+      name: text(form, "name"),
+      trade: text(form, "trade") || null,
+      currencyCode: text(form, "currencyCode") || "USD",
+    })
+    .where(eq(clients.id, clientId));
+  revalidatePath(`/clients/${clientId}`);
+}
+
+/**
+ * Write one month of figures.
+ *
+ * Facts for the period are replaced wholesale rather than merged: a correction
+ * should leave no trace of the wrong number, and a month is small enough that
+ * rewriting it costs nothing.
+ */
+export async function saveMonth(clientId: string, form: FormData) {
+  const period = periodFrom(form, "period");
+  const comparedTo = monthBefore(period);
+
+  const channelCount = Number.parseInt(text(form, "channelCount") || "0", 10);
+  const rows: { channel: string | null; metricKey: string; value: number }[] = [];
+
+  // Client-level metrics that are not per-channel.
+  const visitors = number(form, "visitors");
+  if (visitors) rows.push({ channel: null, metricKey: "visitors", value: visitors });
+
+  for (let i = 0; i < channelCount; i += 1) {
+    const label = text(form, `channel_${i}_label`);
+    if (!label) continue;
+    const orders = number(form, `channel_${i}_orders`);
+    const spend = number(form, `channel_${i}_spend`);
+    if (orders) rows.push({ channel: label, metricKey: "orders", value: orders });
+    if (spend) rows.push({ channel: label, metricKey: "spend", value: spend });
+  }
+
+  await db.delete(facts).where(and(eq(facts.clientId, clientId), eq(facts.period, period)));
+  if (rows.length > 0) {
+    await db.insert(facts).values(
+      rows.map((row) => ({
+        clientId,
+        period,
+        channel: row.channel,
+        metricKey: row.metricKey,
+        value: String(row.value),
+        source: "manual" as const,
+      })),
+    );
+  }
+
+  const existing = await db
+    .select()
+    .from(reports)
+    .where(and(eq(reports.clientId, clientId), eq(reports.period, period)))
+    .limit(1);
+
+  if (existing.length === 0) {
+    await db.insert(reports).values({
+      clientId,
+      period,
+      comparedTo,
+      periodLabel: text(form, "periodLabel") || monthName(period),
+      comparedLabel: text(form, "comparedLabel") || monthName(comparedTo),
+    });
+  } else {
+    await db
+      .update(reports)
+      .set({
+        comparedTo,
+        periodLabel: text(form, "periodLabel") || monthName(period),
+        comparedLabel: text(form, "comparedLabel") || monthName(comparedTo),
+      })
+      .where(eq(reports.id, existing[0].id));
+  }
+
+  revalidatePath(`/clients/${clientId}`);
+  revalidatePath("/");
+}
+
+export async function saveWords(reportId: string, form: FormData) {
+  const approved = text(form, "approved") === "on";
+  await db
+    .update(reports)
+    .set({
+      summary: text(form, "summary") || null,
+      observation: text(form, "observation") || null,
+      action: text(form, "action") || null,
+      byline: text(form, "byline") || null,
+      status: approved ? "approved" : "draft",
+      approvedAt: approved ? new Date() : null,
+    })
+    .where(eq(reports.id, reportId));
+  revalidatePath(`/reports/${reportId}`);
+  revalidatePath("/");
+}
+
+/**
+ * Ask Claude for the two drafted lines. It receives the computed figures and
+ * nothing else, and it is never asked for the action line.
+ */
+export async function draftWords(reportId: string) {
+  const report = await getReport(reportId);
+  if (!report) return;
+  const props = await assembleReport(report);
+  if (!props || props.dormant) return;
+
+  const draft = await draftReport(draftableFigures(props));
+  await db
+    .update(reports)
+    .set({ summary: draft.summary || null, observation: draft.observation || null })
+    .where(eq(reports.id, reportId));
+  revalidatePath(`/reports/${reportId}`);
+}
+
+export async function toggleShare(reportId: string, enable: boolean) {
+  const report = await getReport(reportId);
+  if (!report) return;
+  const token = report.shareToken ?? randomBytes(16).toString("base64url");
+  await db
+    .update(reports)
+    .set({ shareToken: token, shareEnabled: enable })
+    .where(eq(reports.id, reportId));
+  revalidatePath(`/reports/${reportId}`);
+}
+
+export async function saveGoal(clientId: string, form: FormData) {
+  const metricKey = text(form, "metricKey");
+  const target = number(form, "target");
+  if (!metricKey) return;
+  await db.delete(goals).where(and(eq(goals.clientId, clientId), eq(goals.metricKey, metricKey)));
+  if (target > 0) {
+    await db.insert(goals).values({ clientId, metricKey, target: String(target) });
+  }
+  revalidatePath(`/clients/${clientId}`);
+}
+
+/** Per-client wording. A row here overrides the built-in default for this client only. */
+export async function saveMetricWording(clientId: string, form: FormData) {
+  const key = text(form, "key");
+  if (!key) return;
+  const values = {
+    clientId,
+    key,
+    label: text(form, "label"),
+    hint: text(form, "hint"),
+    direction: (text(form, "direction") || "up") as "up" | "down" | "none",
+    unit: (text(form, "unit") || "count") as "count" | "money" | "ratio" | "percent",
+    formula: text(form, "formula") || null,
+    sortOrder: Number.parseInt(text(form, "sortOrder") || "0", 10),
+  };
+  await db
+    .insert(metricDefs)
+    .values(values)
+    .onConflictDoUpdate({ target: [metricDefs.clientId, metricDefs.key], set: values });
+  revalidatePath(`/clients/${clientId}`);
+}
+
+/**
+ * The three controls on a share link: active, passphrase, printable.
+ * An empty passphrase clears it rather than setting an empty one.
+ */
+export async function saveShareOptions(reportId: string, form: FormData) {
+  const passphrase = text(form, "passphrase");
+  const clear = text(form, "clearPassphrase") === "on";
+  const current = await getReport(reportId);
+  if (!current) return;
+
+  await db
+    .update(reports)
+    .set({
+      shareAllowPdf: text(form, "allowPdf") === "on",
+      sharePasswordHash: clear ? null : passphrase ? await hashPassphrase(passphrase) : current.sharePasswordHash,
+    })
+    .where(eq(reports.id, reportId));
+  revalidatePath(`/reports/${reportId}`);
+}
+
+export async function addAccount(clientId: string, form: FormData) {
+  const label = text(form, "label");
+  if (!label) return;
+  await db.insert(adAccounts).values({
+    clientId,
+    provider: (text(form, "provider") || "manual") as
+      | "manual"
+      | "google_ads"
+      | "ga4"
+      | "search_console"
+      | "google_business"
+      | "meta_ads",
+    externalId: text(form, "externalId") || null,
+    label,
+  });
+  revalidatePath(`/clients/${clientId}`);
+}
+
+export async function removeAccount(clientId: string, accountId: string) {
+  await db.update(adAccounts).set({ disabledAt: new Date() }).where(eq(adAccounts.id, accountId));
+  revalidatePath(`/clients/${clientId}`);
+}
+
+/**
+ * Pull this month's figures from every connected account.
+ *
+ * Returns nothing: the outcome of each account is recorded against the account
+ * row and shown on the data sources list, because a sync that half-worked is
+ * the normal case and needs to be visible after the page reloads.
+ */
+export async function syncNow(clientId: string, form: FormData) {
+  const period = periodFrom(form, "period");
+  await syncClient(clientId, period);
+  revalidatePath(`/clients/${clientId}`);
+}
+
+export async function saveSettings(form: FormData) {
+  const values = {
+    id: 1,
+    name: text(form, "name") || "unslop",
+    accent: text(form, "accent") || "#0E9CF5",
+    footerNote: text(form, "footerNote") || null,
+    updatedAt: new Date(),
+  };
+  await db.insert(agencySettings).values(values).onConflictDoUpdate({ target: agencySettings.id, set: values });
+  revalidatePath("/settings");
+  revalidatePath("/");
+}

@@ -1,0 +1,38 @@
+{
+  "name": "unslop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client marketing reports in plain English. Internal tool for RTC Digital Solutions.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:setup": "tsx scripts/setup-db.ts",
+    "db:seed": "tsx scripts/setup-db.ts --seed",
+    "db:list": "tsx scripts/list.mts",
+    "db:generate": "drizzle-kit generate",
+    "db:studio": "drizzle-kit studio",
+    "verify:fixtures": "tsx scripts/verify-fixtures.mts",
+    "verify": "tsx scripts/verify.mts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "drizzle-orm": "^0.44.6",
+    "next": "^15.5.4",
+    "pg": "^8.16.3",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "@types/pg": "^8.15.5",
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.7",
+    "drizzle-kit": "^0.31.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.2"
+  }
+}
