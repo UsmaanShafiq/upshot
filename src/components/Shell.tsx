@@ -24,7 +24,7 @@ export function Shell({ children, active }: { children: React.ReactNode; active?
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 10px" }}>
           <span style={{ width: 28, height: 28, borderRadius: 8, background: "var(--blue)", display: "block" }} />
-          <strong style={{ fontSize: 18, fontWeight: 800, letterSpacing: "-0.02em" }}>unslop</strong>
+          <strong style={{ fontSize: 18, fontWeight: 800, letterSpacing: "-0.02em" }}>upshot</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {NAV.map((item) => {

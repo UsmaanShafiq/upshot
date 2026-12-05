@@ -1,4 +1,4 @@
-# unslop — working notes for Claude
+# upshot — working notes for Claude
 
 Read this before changing anything. It exists so a fresh session does not undo
 decisions that were made deliberately.

@@ -275,7 +275,7 @@ export async function syncNow(clientId: string, form: FormData) {
 export async function saveSettings(form: FormData) {
   const values = {
     id: 1,
-    name: text(form, "name") || "unslop",
+    name: text(form, "name") || "upshot",
     accent: text(form, "accent") || "#0E9CF5",
     footerNote: text(form, "footerNote") || null,
     updatedAt: new Date(),

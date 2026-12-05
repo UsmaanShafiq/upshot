@@ -1,4 +1,4 @@
-# unslop
+# upshot
 
 **Status:** v1 built and verified · 6 December 2026 · not yet used on a real client
 **Owner:** Damir, RTC Digital Solutions

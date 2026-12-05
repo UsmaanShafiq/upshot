@@ -20,27 +20,27 @@ type Database = ReturnType<typeof drizzlePg<typeof schema>> | ReturnType<typeof 
 
 declare global {
   // eslint-disable-next-line no-var
-  var __unslopDb: Database | undefined;
+  var __upshotDb: Database | undefined;
   // eslint-disable-next-line no-var
-  var __unslopPool: Pool | undefined;
+  var __upshotPool: Pool | undefined;
   // eslint-disable-next-line no-var
-  var __unslopPglite: PGlite | undefined;
+  var __upshotPglite: PGlite | undefined;
 }
 
 export const usingEmbeddedDatabase = !process.env.DATABASE_URL;
 
 function connect(): Database {
-  if (global.__unslopDb) return global.__unslopDb;
+  if (global.__upshotDb) return global.__upshotDb;
 
   if (process.env.DATABASE_URL) {
     // Reused across hot reloads, or every save leaks a pool.
-    global.__unslopPool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
-    global.__unslopDb = drizzlePg(global.__unslopPool, { schema });
+    global.__upshotPool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+    global.__upshotDb = drizzlePg(global.__upshotPool, { schema });
   } else {
-    global.__unslopPglite ??= new PGlite(process.env.PGLITE_PATH ?? "./.pglite");
-    global.__unslopDb = drizzlePglite(global.__unslopPglite, { schema });
+    global.__upshotPglite ??= new PGlite(process.env.PGLITE_PATH ?? "./.pglite");
+    global.__upshotDb = drizzlePglite(global.__upshotPglite, { schema });
   }
-  return global.__unslopDb;
+  return global.__upshotDb;
 }
 
 /**

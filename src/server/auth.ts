@@ -15,7 +15,7 @@
  * the agency domain. The middleware boundary stays exactly where it is.
  */
 
-const COOKIE = "unslop_session";
+const COOKIE = "upshot_session";
 const TTL_DAYS = 30;
 
 function secret(): string {

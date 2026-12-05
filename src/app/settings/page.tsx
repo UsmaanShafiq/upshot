@@ -12,7 +12,7 @@ export default async function SettingsPage() {
     <Shell active="/settings">
       <h1>Branding</h1>
       <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--muted)" }}>
-        Applied to every report and every shared link. Clients never see the word unslop.
+        Applied to every report and every shared link. Clients never see the word upshot.
       </p>
 
       <form action={saveSettings} style={{ ...formCard, marginTop: 24, maxWidth: 680 }}>

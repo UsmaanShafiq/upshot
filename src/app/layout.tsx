@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "unslop",
+  title: "upshot",
   description: "Client marketing reports in plain English.",
 };
 

@@ -132,7 +132,7 @@ console.log("\n8. PDF output");
   if (!chrome) {
     console.log("  SKIP  no Chrome on this machine");
   } else {
-    const out = "/tmp/unslop-verify.pdf";
+    const out = "/tmp/upshot-verify.pdf";
     execFileSync(
       chrome,
       [

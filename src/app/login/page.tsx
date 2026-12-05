@@ -35,7 +35,7 @@ export default async function LoginPage({
       <div style={{ width: "100%", maxWidth: 380 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 28 }}>
           <span style={{ width: 32, height: 32, borderRadius: 9, background: "var(--blue)", display: "block" }} />
-          <strong style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.02em" }}>unslop</strong>
+          <strong style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.02em" }}>upshot</strong>
         </div>
 
         <form action={signIn} style={formCard}>

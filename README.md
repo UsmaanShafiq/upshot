@@ -1,4 +1,4 @@
-# unslop
+# upshot
 
 Client marketing reports in plain English. Internal tool for RTC Digital Solutions.
 
