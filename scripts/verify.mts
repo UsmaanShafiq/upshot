@@ -113,6 +113,21 @@ console.log("\n7b. Alerts are agency-only");
   check("overview surfaces the count", /needing a look/.test(overview));
 }
 
+console.log("\n7c. Opened-tracking counts people, not bots");
+{
+  // By now this script has opened the share link several times as "node", and
+  // a WhatsApp preview fetch is made here. None of it is a client reading.
+  await fetch(`${BASE}/r/verify-token-xyz`, { headers: { "user-agent": "WhatsApp/2.24.1 A" } });
+  const editor = await page(`/reports/${REPORT_ID}`);
+  check("scripts and link previews are not counted as opened", editor.includes("Not opened yet"));
+
+  await fetch(`${BASE}/r/verify-token-xyz`, {
+    headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15" },
+  });
+  const after = await page(`/reports/${REPORT_ID}`);
+  check("a person opening the link is counted", /Opened once/.test(after));
+}
+
 console.log("\n8. PDF output");
 {
   // Prints the share link with Chrome, the same engine a person uses from the

@@ -48,7 +48,7 @@ npm run dev                  # then start it
 REPORT_ID=<printed above> npm run verify
 ```
 
-Twenty-eight checks against rendered HTML, not against the functions behind it:
+Thirty-nine checks against rendered HTML, not against the functions behind it:
 two ad accounts aggregating under one client with correct per-channel cost per
 order, per-client metric wording overriding the default without leaking to other
 clients, goal progress, direction verdicts, the share link with and without a

@@ -15,6 +15,13 @@
       "when": 1796499721215,
       "tag": "0001_high_centennial",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796505081581,
+      "tag": "0002_orange_wallop",
+      "breakpoints": true
     }
   ]
 }

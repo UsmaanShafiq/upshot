@@ -9,7 +9,7 @@
 
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { db } from "./index";
-import { adAccounts, agencySettings, clients, facts, goals, metricDefs, reports } from "./schema";
+import { adAccounts, agencySettings, clients, facts, goals, metricDefs, reportViews, reports } from "./schema";
 import { DEFAULT_METRICS, type MetricDefinition } from "@/domain/metrics";
 
 function toNumber(value: unknown): number {
@@ -29,6 +29,7 @@ export async function getAgencySettings() {
       name: process.env.NEXT_PUBLIC_AGENCY_NAME ?? "RTC Reports",
       accent: "#0E9CF5",
       footerNote: null,
+      logo: null,
       updatedAt: new Date(),
     }
   );
@@ -192,4 +193,25 @@ export async function latestReportPerClient() {
 export async function clientsByIds(ids: string[]) {
   if (ids.length === 0) return [];
   return db.select().from(clients).where(inArray(clients.id, ids));
+}
+
+/** Each share-link opening, newest first, collapsed to a count and the latest time. */
+export async function viewsFor(reportIds: string[]) {
+  const out = new Map<string, { count: number; last: Date }>();
+  if (reportIds.length === 0) return out;
+  const rows = await db
+    .select({
+      reportId: reportViews.reportId,
+      count: sql<string>`count(*)`,
+      last: sql<string>`max(${reportViews.viewedAt})`,
+    })
+    .from(reportViews)
+    .where(inArray(reportViews.reportId, reportIds))
+    .groupBy(reportViews.reportId);
+  for (const row of rows) out.set(row.reportId, { count: Number(row.count), last: new Date(row.last) });
+  return out;
+}
+
+export async function recordView(reportId: string) {
+  await db.insert(reportViews).values({ reportId });
 }

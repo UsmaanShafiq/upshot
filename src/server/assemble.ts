@@ -60,7 +60,7 @@ export async function assembleReport(report: Report): Promise<ReportViewProps | 
     .sort((a, b) => b.orders - a.orders);
 
   return {
-    agency: { name: agency.name, accent: agency.accent, footerNote: agency.footerNote },
+    agency: { name: agency.name, accent: agency.accent, footerNote: agency.footerNote, logo: agency.logo },
     client: { name: client.name, trade: client.trade, currencyCode: currency },
     report: {
       period,

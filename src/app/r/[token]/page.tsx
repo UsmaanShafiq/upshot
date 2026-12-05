@@ -8,14 +8,15 @@
  * can be disallowed.
  */
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ReportView } from "@/components/ReportView";
 import { PrintButton } from "@/components/PrintButton";
 import { Field, formCard, primaryButton } from "@/components/form";
-import { getReportByShareToken } from "@/db/queries";
+import { getReportByShareToken, recordView } from "@/db/queries";
 import { assembleReport } from "@/server/assemble";
-import { hashPassphrase } from "@/server/share";
+import { hashPassphrase, looksLikeAPerson } from "@/server/share";
+import { SESSION_COOKIE, verifySession } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,14 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
 
   const props = await assembleReport(report);
   if (!props) notFound();
+
+  // Count the opening, unless it is a preview bot or the agency checking its
+  // own link while signed in.
+  const [jar, head] = await Promise.all([cookies(), headers()]);
+  const agencyVisit = await verifySession(jar.get(SESSION_COOKIE)?.value, process.env.AUTH_PASSWORD);
+  if (!agencyVisit && looksLikeAPerson(head.get("user-agent"))) {
+    await recordView(report.id);
+  }
 
   return <ReportView {...props} actions={report.shareAllowPdf ? <PrintButton style={primaryButton} /> : undefined} />;
 }

@@ -14,7 +14,10 @@ import { notFound } from "next/navigation";
 import { ReportView } from "@/components/ReportView";
 import { PrintButton } from "@/components/PrintButton";
 import { Field, TextArea, ghostButton, primaryButton } from "@/components/form";
-import { getReport, listAccounts, valuesFor } from "@/db/queries";
+import { getReport, listAccounts, valuesFor, viewsFor } from "@/db/queries";
+import { headers } from "next/headers";
+import { ShareMessage } from "@/components/ShareMessage";
+import { timeAgo } from "@/server/share";
 import { AlertList } from "@/components/Alerts";
 import { detectAlerts } from "@/domain/alerts";
 import { assembleReport } from "@/server/assemble";
@@ -44,6 +47,16 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const share = toggleShare.bind(null, id, !report.shareEnabled);
   const shareOptions = saveShareOptions.bind(null, id);
   const approved = report.status === "approved";
+
+  const views = (await viewsFor([report.id])).get(report.id);
+  const head = await headers();
+  const origin = `${head.get("x-forwarded-proto") ?? "http"}://${head.get("x-forwarded-host") ?? head.get("host")}`;
+  const shareUrl = report.shareToken ? `${origin}/r/${report.shareToken}` : null;
+  const message = shareUrl
+    ? [`${props.client.name}, your ${report.periodLabel} report is ready.`, report.summary ? `In short: ${report.summary}` : null, shareUrl]
+        .filter(Boolean)
+        .join("\n\n")
+    : "";
 
   return (
     <div style={{ minHeight: "100vh" }}>
@@ -197,7 +210,34 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                 <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--muted)" }}>
                   Turning the link off kills it at once; turning it back on restores the same one.
                 </p>
-                <form action={shareOptions} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
+
+                <p className="num" style={{ display: "flex", alignItems: "center", gap: 8, margin: "16px 0 0", fontSize: 15, color: "var(--ink)" }}>
+                  <span
+                    aria-hidden="true"
+                    style={{ width: 8, height: 8, borderRadius: 4, background: views ? "var(--blue)" : "var(--grey-bar)", flex: "0 0 auto" }}
+                  />
+                  {views
+                    ? `Opened ${views.count === 1 ? "once" : `${views.count} times`}, last ${timeAgo(views.last)}`
+                    : "Not opened yet"}
+                </p>
+
+                <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid var(--rule)" }}>
+                  <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600 }}>Message for the client</h3>
+                  {approved ? (
+                    <>
+                      <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>Send it on WhatsApp, or copy it anywhere.</p>
+                      <ShareMessage message={message} />
+                    </>
+                  ) : (
+                    <p style={{ margin: 0, fontSize: 14, color: "var(--body)" }}>
+                      Approve the report first. Nothing goes to a client unchecked.
+                    </p>
+                  )}
+                </div>
+                <form
+                  action={shareOptions}
+                  style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 20, paddingTop: 20, borderTop: "1px solid var(--rule)" }}
+                >
                   <Field
                     name="passphrase"
                     label="Passphrase"

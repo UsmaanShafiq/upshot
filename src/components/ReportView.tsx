@@ -24,7 +24,7 @@ export interface ChannelSlice {
 }
 
 export interface ReportViewProps {
-  agency: { name: string; accent: string; footerNote?: string | null };
+  agency: { name: string; accent: string; footerNote?: string | null; logo?: string | null };
   client: { name: string; trade?: string | null; currencyCode: string };
   report: {
     period?: string;
@@ -66,9 +66,17 @@ export function ReportView(props: ReportViewProps) {
     >
       <header style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-end", justifyContent: "space-between" }}>
         <div>
-          <div style={{ fontSize: 15, color: "var(--body)" }}>
-            {agency.name} · {client.name}
-          </div>
+          {agency.logo ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 15, color: "var(--body)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a data URL; next/image adds nothing here */}
+              <img src={agency.logo} alt={agency.name} style={{ height: 32, width: "auto", maxWidth: 200, display: "block" }} />
+              <span>for {client.name}</span>
+            </div>
+          ) : (
+            <div style={{ fontSize: 15, color: "var(--body)" }}>
+              {agency.name} · {client.name}
+            </div>
+          )}
           <h1 style={{ marginTop: 8, fontSize: 52, lineHeight: 1.05 }}>
             {report.periodLabel} vs {report.comparedLabel}
           </h1>

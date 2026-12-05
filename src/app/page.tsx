@@ -18,7 +18,9 @@ import {
   listClients,
   metricsForClient,
   valuesFor,
+  viewsFor,
 } from "@/db/queries";
+import { timeAgo } from "@/server/share";
 import { buildRows, goalProgress, isDormant, type MetricRow } from "@/domain/metrics";
 import { detectAlerts, worstSeverity, type Alert } from "@/domain/alerts";
 
@@ -61,6 +63,7 @@ export default async function OverviewPage() {
     .filter((c): c is NonNullable<typeof c> => c !== null)
     .sort((a, b) => rank(a.alerts) - rank(b.alerts) || a.client.name.localeCompare(b.client.name));
 
+  const views = await viewsFor(live.map((c) => c.report.id));
   const needsLook = live.filter((c) => c.alerts.length > 0);
   const drafts = live.filter((c) => c.report.status === "draft");
   const sent = live.filter((c) => c.report.status === "approved");
@@ -185,7 +188,7 @@ export default async function OverviewPage() {
                       <Td>{dormant ? <Paused /> : <Figure row={rows.find((r) => r.def.key === "orders")} bars />}</Td>
                       <Td>{dormant ? <Paused /> : <Figure row={rows.find((r) => r.def.key === "cost_per_order")} />}</Td>
                       <Td>
-                        <Status status={report.status} alerts={alerts} />
+                        <Status status={report.status} alerts={alerts} view={views.get(report.id)} />
                       </Td>
                       <Td style={{ paddingRight: 32, textAlign: "right" }}>
                         <Link href={`/reports/${report.id}`} className="text-link" style={{ fontSize: 15, fontWeight: 600, color: "var(--blue-deep)", whiteSpace: "nowrap" }}>
@@ -293,7 +296,7 @@ function Paused() {
   return <span style={{ fontSize: 15, color: "var(--muted)" }}>No ads ran</span>;
 }
 
-function Status({ status, alerts }: { status: string; alerts: Alert[] }) {
+function Status({ status, alerts, view }: { status: string; alerts: Alert[]; view?: { count: number; last: Date } }) {
   const sent = status === "approved";
   const serious = worstSeverity(alerts) === "serious";
   return (
@@ -305,6 +308,11 @@ function Status({ status, alerts }: { status: string; alerts: Alert[] }) {
         />
         {sent ? "Sent" : "Ready to review"}
       </span>
+      {sent && (
+        <span style={{ fontSize: 13, color: "var(--muted)", paddingLeft: 16 }}>
+          {view ? `Opened ${timeAgo(view.last)}` : "Not opened yet"}
+        </span>
+      )}
       {alerts.length > 0 && (
         <span style={{ fontSize: 13, color: serious ? "var(--ink-orange)" : "var(--muted)", paddingLeft: 16 }}>
           {alerts.length} {alerts.length === 1 ? "thing" : "things"} to look at

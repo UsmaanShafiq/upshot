@@ -110,7 +110,9 @@ four channel slots · any number of ad accounts per client, aggregated with a
 per-channel breakdown · per-client metric wording and direction · monthly goals
 with progress · white-label branding · the report · AI drafting with the
 figures-only guardrail · share links with an active switch, optional passphrase
-and a PDF toggle · PDF export · password auth · Google Ads and Meta connectors
+and a PDF toggle · "opened" tracking on share links (time only, preview bots
+and the agency's own visits ignored) · a ready WhatsApp message with the link ·
+agency logo on reports · PDF export · password auth · Google Ads and Meta connectors
 awaiting approval.
 
 39 end-to-end checks, run against rendered HTML and a real Chrome-printed PDF.

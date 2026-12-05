@@ -54,6 +54,11 @@ export const agencySettings = pgTable("agency_settings", {
   name: text("name").notNull().default("RTC Reports"),
   accent: text("accent").notNull().default("#0E9CF5"),
   footerNote: text("footer_note"),
+  /**
+   * The agency logo as a data URL. Small (capped at 200 KB on upload) and kept
+   * in the row so the report, the share link and the PDF need no file storage.
+   */
+  logo: text("logo"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -236,6 +241,24 @@ export const reports = pgTable(
     unique("reports_client_period_uq").on(t.clientId, t.period),
     unique("reports_share_token_uq").on(t.shareToken),
   ],
+);
+
+/**
+ * One row each time a client opens a share link. Only the time: no IP, no
+ * device, nothing that identifies the reader. Link-preview bots (WhatsApp
+ * fetches the page to draw its preview) and the agency's own signed-in
+ * visits are not recorded, or every report would look read.
+ */
+export const reportViews = pgTable(
+  "report_views",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reportId: uuid("report_id")
+      .notNull()
+      .references(() => reports.id, { onDelete: "cascade" }),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("report_views_report_idx").on(t.reportId)],
 );
 
 export type Client = typeof clients.$inferSelect;

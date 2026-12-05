@@ -272,12 +272,31 @@ export async function syncNow(clientId: string, form: FormData) {
   revalidatePath(`/clients/${clientId}`);
 }
 
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+const LOGO_MAX_BYTES = 200 * 1024;
+
+/**
+ * The logo is stored as a data URL in the settings row: no file storage to
+ * run, and the PDF picks it up like any other part of the page. SVG is safe
+ * here because it is only ever shown through <img>, where scripts never run.
+ */
+async function logoFrom(form: FormData): Promise<string | null | undefined> {
+  if (text(form, "removeLogo") === "on") return null;
+  const file = form.get("logo");
+  if (!(file instanceof File) || file.size === 0) return undefined; // keep the current one
+  if (!LOGO_TYPES.includes(file.type) || file.size > LOGO_MAX_BYTES) return undefined;
+  const bytes = Buffer.from(await file.arrayBuffer()).toString("base64");
+  return `data:${file.type};base64,${bytes}`;
+}
+
 export async function saveSettings(form: FormData) {
+  const logo = await logoFrom(form);
   const values = {
     id: 1,
     name: text(form, "name") || "upshot",
-    accent: text(form, "accent") || "#0E9CF5",
+    accent: text(form, "accent") || "#009EFF",
     footerNote: text(form, "footerNote") || null,
+    ...(logo === undefined ? {} : { logo }),
     updatedAt: new Date(),
   };
   await db.insert(agencySettings).values(values).onConflictDoUpdate({ target: agencySettings.id, set: values });
