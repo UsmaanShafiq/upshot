@@ -16,7 +16,8 @@
     "db:studio": "drizzle-kit studio",
     "verify:fixtures": "tsx scripts/verify-fixtures.mts",
     "verify": "tsx scripts/verify.mts",
-    "test:ga4": "tsx scripts/test-ga4.mts"
+    "test:ga4": "tsx scripts/test-ga4.mts",
+    "vercel-build": "tsx scripts/setup-db.ts --require-database && next build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.68.0",

@@ -40,6 +40,10 @@ npm run db:setup
 
 `npm run db:list` prints every client and report with its URL.
 
+To put it online, follow [`docs/DEPLOY.md`](docs/DEPLOY.md): Vercel with a Neon
+database. Migrations run before every Vercel build (`vercel-build`), and the app
+refuses to open on Vercel without `AUTH_PASSWORD`.
+
 ## Verifying it works
 
 ```bash

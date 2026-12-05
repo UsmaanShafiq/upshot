@@ -166,6 +166,14 @@ on conflict do nothing;
 async function main() {
   const seed = process.argv.includes("--seed");
 
+  // On Vercel this runs before every build, so the schema is always current.
+  // The embedded database cannot work there (no lasting disk), so stop the
+  // deploy with a clear reason rather than ship an app with nowhere to write.
+  if (process.argv.includes("--require-database") && !process.env.DATABASE_URL) {
+    console.error("DATABASE_URL is not set. Add a Neon database to the Vercel project (Storage tab) and redeploy.");
+    process.exit(1);
+  }
+
   if (process.env.DATABASE_URL) {
     const pool = new Pool({ connectionString: process.env.DATABASE_URL });
     await run((sql) => pool.query(sql));
