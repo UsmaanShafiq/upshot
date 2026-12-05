@@ -2,7 +2,7 @@ export const formCard: React.CSSProperties = {
   background: "var(--card)",
   border: "1px solid var(--line)",
   borderRadius: "var(--r-lg)",
-  padding: "24px 26px",
+  padding: 24,
 };
 
 export const primaryButton: React.CSSProperties = {
@@ -34,7 +34,7 @@ const inputStyle: React.CSSProperties = {
   background: "var(--card)",
   border: "1px solid var(--field-line)",
   borderRadius: "var(--r-sm)",
-  padding: "12px 14px",
+  padding: "12px 16px",
 };
 
 export function Field({
@@ -57,7 +57,7 @@ export function Field({
   const id = `f_${name}`;
   return (
     <div>
-      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 600, marginBottom: 7 }}>
+      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 500, marginBottom: 8 }}>
         {label}
       </label>
       <input
@@ -69,7 +69,7 @@ export function Field({
         required={required}
         style={inputStyle}
       />
-      {hint && <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--muted)" }}>{hint}</p>}
+      {hint && <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--muted)" }}>{hint}</p>}
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function TextArea({
   const id = `f_${name}`;
   return (
     <div>
-      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 600, marginBottom: 7 }}>
+      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 500, marginBottom: 8 }}>
         {label}
       </label>
       {hint && <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--muted)" }}>{hint}</p>}
@@ -119,7 +119,7 @@ export function Select({
   const id = `f_${name}`;
   return (
     <div>
-      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 600, marginBottom: 7 }}>
+      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 500, marginBottom: 8 }}>
         {label}
       </label>
       <select id={id} name={name} defaultValue={defaultValue} style={inputStyle}>
@@ -137,11 +137,11 @@ export function FileField({ name, label, accept, hint }: { name: string; label: 
   const id = `f_${name}`;
   return (
     <div>
-      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 600, marginBottom: 7 }}>
+      <label htmlFor={id} style={{ display: "block", fontSize: 15, fontWeight: 500, marginBottom: 8 }}>
         {label}
       </label>
-      <input id={id} name={name} type="file" accept={accept} required style={{ ...inputStyle, padding: "9px 12px" }} />
-      {hint && <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--muted)" }}>{hint}</p>}
+      <input id={id} name={name} type="file" accept={accept} required style={{ ...inputStyle, padding: "8px 12px", fontSize: 15 }} />
+      {hint && <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--muted)" }}>{hint}</p>}
     </div>
   );
 }

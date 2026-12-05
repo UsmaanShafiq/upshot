@@ -32,7 +32,7 @@ export function ShareMessage({ message }: { message: string }) {
           background: "var(--field)",
           border: "1px solid var(--line)",
           borderRadius: "var(--r-sm)",
-          padding: "12px 14px",
+          padding: "12px 16px",
           overflowWrap: "anywhere",
         }}
       >
@@ -50,7 +50,7 @@ export function ShareMessage({ message }: { message: string }) {
             color: "#fff",
             background: "var(--navy)",
             borderRadius: "var(--r-sm)",
-            padding: "8px 14px",
+            padding: "8px 16px",
             textDecoration: "none",
           }}
         >
@@ -66,7 +66,7 @@ export function ShareMessage({ message }: { message: string }) {
             background: "var(--card)",
             border: "1px solid var(--btn-line)",
             borderRadius: "var(--r-sm)",
-            padding: "8px 14px",
+            padding: "8px 16px",
             cursor: "pointer",
           }}
           aria-live="polite"

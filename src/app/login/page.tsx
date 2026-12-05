@@ -35,7 +35,7 @@ export default async function LoginPage({
   return (
     <div style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div style={{ width: "100%", maxWidth: 380 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
           <Mark size={28} />
           <strong style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 800, letterSpacing: "-0.02em" }}>upshot</strong>
         </div>
@@ -48,9 +48,9 @@ export default async function LoginPage({
           <input type="hidden" name="next" value={next ?? "/"} />
           <Field name="password" label="Password" type="password" required />
           {error && (
-            <p style={{ margin: "12px 0 0", fontSize: 15, color: "var(--ink-orange)" }}>That password is not right.</p>
+            <p style={{ margin: "12px 0 0", fontSize: 15, color: "var(--ink-orange)" }}>That password is not right</p>
           )}
-          <button type="submit" style={{ ...primaryButton, width: "100%", marginTop: 18 }}>
+          <button type="submit" style={{ ...primaryButton, width: "100%", marginTop: 16 }}>
             Sign in
           </button>
         </form>

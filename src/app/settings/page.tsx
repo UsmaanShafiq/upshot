@@ -61,7 +61,7 @@ export default async function SettingsPage() {
           </p>
         </div>
 
-        <Field name="name" label="Name on reports" defaultValue={settings.name} hint="Used in the footer, and when there is no logo." />
+        <Field name="name" label="Name on reports" defaultValue={settings.name} hint="Used in the footer, and when there is no logo" />
 
         <TextArea
           name="footerNote"

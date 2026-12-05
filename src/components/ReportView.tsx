@@ -265,12 +265,12 @@ function MetricRowView({ row, last }: { row: MetricRow; last: boolean }) {
       </div>
       <div className="num metric-values" style={{ flex: "0 0 96px", textAlign: "right" }}>
         <span style={{ display: "block", fontSize: 19, color: "var(--body)" }}>{row.previousText}</span>
-        <strong style={{ display: "block", fontSize: 20, fontWeight: 700, color: "var(--ink)", marginTop: 4 }}>{row.currentText}</strong>
+        <strong style={{ display: "block", fontSize: 20, fontWeight: 600, color: "var(--ink)", marginTop: 4 }}>{row.currentText}</strong>
       </div>
       <div className="metric-chip" style={{ flex: "0 0 150px" }}>
         <span
           className="num"
-          style={{ ...pill, display: "inline-block", fontSize: 18, fontWeight: 600, borderRadius: 20, padding: "8px 18px" }}
+          style={{ ...pill, display: "inline-block", fontSize: 18, fontWeight: 600, borderRadius: 20, padding: "8px 16px" }}
         >
           {row.deltaText}
         </span>
@@ -438,7 +438,7 @@ function ChannelCosts({ channels, currency }: { channels: ChannelSlice[]; curren
               </div>
               <strong
                 className="num"
-                style={{ flex: "0 0 auto", fontSize: 19, fontWeight: 700, whiteSpace: "nowrap", color: costly ? "var(--ink-orange)" : "var(--ink)" }}
+                style={{ flex: "0 0 auto", fontSize: 20, fontWeight: 600, whiteSpace: "nowrap", color: costly ? "var(--ink-orange)" : "var(--ink)" }}
               >
                 {formatValue(channel.costPerOrder, "money", currency)}
               </strong>

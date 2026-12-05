@@ -309,3 +309,16 @@ select:focus-visible {
     break-after: avoid;
   }
 }
+
+/* The native file button, brought into the palette. */
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--neutral-chip);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}

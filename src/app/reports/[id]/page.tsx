@@ -120,7 +120,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
               {comparedHasFigures
                 ? comparesYear
                   ? "Fairer for seasonal months. If you switched, check the words below still match."
-                  : "The usual comparison."
+                  : "The usual comparison"
                 : `No figures for ${report.comparedLabel} yet, so there is nothing to compare with. Add them on the client page.`}
             </p>
           </section>
@@ -168,7 +168,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
               <TextArea
                 name="observation"
                 label="What the figures show"
-                hint="Small print in the idea card."
+                hint="Small print in the idea card"
                 defaultValue={report.observation}
                 rows={2}
               />
@@ -228,7 +228,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                 <div
                   style={{
                     marginTop: 16,
-                    padding: "10px 12px",
+                    padding: 12,
                     borderRadius: "var(--r-sm)",
                     background: "var(--field)",
                     border: "1px solid var(--line)",
@@ -256,7 +256,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                   <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600 }}>Message for the client</h3>
                   {approved ? (
                     <>
-                      <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>Send it on WhatsApp, or copy it anywhere.</p>
+                      <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--body)" }}>Send it on WhatsApp, or copy it anywhere</p>
                       <ShareMessage message={message} />
                     </>
                   ) : (

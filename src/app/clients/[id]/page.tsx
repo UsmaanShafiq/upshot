@@ -138,7 +138,7 @@ export default async function ClientPage({
                       </form>
                     </div>
                     {account.lastSyncError && (
-                      <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--ink-orange)" }}>{account.lastSyncError}</p>
+                      <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--ink-orange)" }}>{account.lastSyncError}</p>
                     )}
                   </div>
                 );
@@ -172,7 +172,7 @@ export default async function ClientPage({
                 ]}
               />
               <Field name="label" label="Name" placeholder="Google Analytics" />
-              <Field name="externalId" label="Property or account id" placeholder="312345678" hint="For Google Analytics, the property id under Admin > Property details." />
+              <Field name="externalId" label="Property or account id" placeholder="312345678" hint="For Google Analytics, the property id under Admin > Property details" />
               <div>
                 <button type="submit" style={ghostButton}>
                   Add source
@@ -196,7 +196,7 @@ export default async function ClientPage({
             <Field name="periodLabel" label="What the client reads" placeholder="October" />
             {ga4Live ? (
               <div>
-                <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 7 }}>Website visitors</div>
+                <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Website visitors</div>
                 <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "var(--body)", padding: "12px 0" }}>From Google Analytics. Pull figures to update.</p>
               </div>
             ) : (
@@ -240,11 +240,11 @@ export default async function ClientPage({
             Not imported. {importError}
           </p>
         )}
-        <form action={importHere} style={{ ...grid, marginTop: 20, alignItems: "end" }}>
+        <form action={importHere} style={{ ...grid, marginTop: 20, alignItems: "start" }}>
           <Field name="csv_period" label="Month" type="month" required />
           <Select name="csv_channel" label="Channel" options={channelNames.map((c) => ({ value: c, label: c }))} />
           <FileField name="csv_file" label="CSV file" accept=".csv,.tsv,text/csv" />
-          <div>
+          <div style={{ alignSelf: "end" }}>
             <button type="submit" style={primaryButton}>
               Upload
             </button>
@@ -275,7 +275,7 @@ export default async function ClientPage({
           <h2>Client details</h2>
           <form action={update} style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 16 }}>
             <Field name="name" label="Business name" defaultValue={client.name} required />
-            <Field name="trade" label="Trade and place" defaultValue={client.trade ?? ""} hint="Shown under the name, and given to Claude as context." />
+            <Field name="trade" label="Trade and place" defaultValue={client.trade ?? ""} hint="Shown under the name, and given to Claude as context" />
             <Field name="currencyCode" label="Currency" defaultValue={client.currencyCode} hint="The ad accounts' own currency. Never converted." />
             <div>
               <button type="submit" style={ghostButton}>

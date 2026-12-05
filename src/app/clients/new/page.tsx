@@ -15,7 +15,7 @@ export default function NewClientPage() {
       </p>
       <form action={createClient} style={{ ...formCard, padding: "28px 32px", marginTop: 32, maxWidth: 640, display: "flex", flexDirection: "column", gap: 20 }}>
         <Field name="name" label="Business name" required placeholder="Joe's Bakery" />
-        <Field name="trade" label="Trade and place" placeholder="Bakery · Boca Raton" hint="Shown under the name, and given to Claude as context." />
+        <Field name="trade" label="Trade and place" placeholder="Bakery · Boca Raton" hint="Shown under the name, and given to Claude as context" />
         <Field name="currencyCode" label="Currency" defaultValue="USD" placeholder="USD, PKR, GBP" hint="The one their ad accounts bill in. Never converted." />
         <div>
           <button type="submit" style={primaryButton}>

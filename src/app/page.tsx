@@ -282,7 +282,7 @@ function Figure({ row, bars = false }: { row?: MetricRow; bars?: boolean }) {
         </div>
       )}
       <div className="num" style={{ minWidth: 64 }}>
-        <strong style={{ fontSize: 17, fontWeight: 700 }}>{row.currentText}</strong>
+        <strong style={{ fontSize: 17, fontWeight: 600 }}>{row.currentText}</strong>
         <span style={{ display: "block", fontSize: 13, color: "var(--muted)", marginTop: 2 }}>was {row.previousText}</span>
       </div>
       <span className="num" style={{ ...chip, fontSize: 14, fontWeight: 600, borderRadius: 14, padding: "4px 12px", whiteSpace: "nowrap" }}>
