@@ -32,6 +32,18 @@ export interface Connector {
   provider: AdAccount["provider"];
   /** Shown on the data sources screen. */
   label: string;
+  /**
+   * Figures about the whole site rather than one ad channel (GA4 visitors).
+   * Stored without a channel, so they never appear as a slice in the
+   * orders-by-channel split.
+   */
+  siteWide?: boolean;
+  /**
+   * Hand-typed metrics this provider supersedes once a pull succeeds, so a
+   * typed visitor count and a GA4 one are never added together. A failed pull
+   * replaces nothing: the typed figure stays.
+   */
+  replacesManual?: MetricKey[];
   /** False until the API approval for this provider has been granted. */
   isConfigured(): boolean;
   fetchMonth(context: FetchContext): Promise<MetricValue[]>;

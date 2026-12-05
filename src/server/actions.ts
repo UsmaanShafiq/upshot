@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -37,8 +37,50 @@ function monthBefore(period: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+function yearBefore(period: string): string {
+  const date = new Date(`${period}T00:00:00Z`);
+  date.setUTCFullYear(date.getUTCFullYear() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
 function monthName(period: string): string {
   return new Date(`${period}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+}
+
+function monthAndYear(period: string): string {
+  return new Date(`${period}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+export type Comparison = "month" | "year";
+
+/** What a report compares against, and what the client reads in the title. */
+function comparisonFor(period: string, mode: Comparison) {
+  if (mode === "year") {
+    const comparedTo = yearBefore(period);
+    // "October vs October" would be unreadable, so a year-on-year report names both years.
+    return { comparedTo, periodLabel: monthAndYear(period), comparedLabel: monthAndYear(comparedTo) };
+  }
+  const comparedTo = monthBefore(period);
+  return { comparedTo, periodLabel: monthName(period), comparedLabel: monthName(comparedTo) };
+}
+
+/** A report compares with last month unless someone chose the same month last year. */
+function comparisonOf(report: { period: string; comparedTo: string }): Comparison {
+  return String(report.comparedTo) === yearBefore(String(report.period)) ? "year" : "month";
+}
+
+/**
+ * Switch a report between "vs last month" and "vs the same month last year".
+ * Seasonal businesses (a bakery in December) read the second far more fairly.
+ * The words are left alone: they were written about the other comparison, and
+ * the editor says so.
+ */
+export async function setComparison(reportId: string, mode: Comparison) {
+  const report = await getReport(reportId);
+  if (!report) return;
+  await db.update(reports).set(comparisonFor(String(report.period), mode)).where(eq(reports.id, reportId));
+  revalidatePath(`/reports/${reportId}`);
+  revalidatePath("/");
 }
 
 export async function createClient(form: FormData) {
@@ -77,14 +119,27 @@ export async function updateClient(clientId: string, form: FormData) {
  */
 export async function saveMonth(clientId: string, form: FormData) {
   const period = periodFrom(form, "period");
-  const comparedTo = monthBefore(period);
 
   const channelCount = Number.parseInt(text(form, "channelCount") || "0", 10);
   const rows: { channel: string | null; metricKey: string; value: number }[] = [];
 
-  // Client-level metrics that are not per-channel.
+  // Client-level metrics that are not per-channel. When GA4 is connected and
+  // working, visitors come from there and a typed figure would double them.
   const visitors = number(form, "visitors");
-  if (visitors) rows.push({ channel: null, metricKey: "visitors", value: visitors });
+  const ga4Live = await db
+    .select({ id: adAccounts.id })
+    .from(adAccounts)
+    .where(
+      and(
+        eq(adAccounts.clientId, clientId),
+        eq(adAccounts.provider, "ga4"),
+        isNull(adAccounts.disabledAt),
+        isNull(adAccounts.lastSyncError),
+        isNotNull(adAccounts.lastSyncedAt),
+      ),
+    )
+    .limit(1);
+  if (visitors && ga4Live.length === 0) rows.push({ channel: null, metricKey: "visitors", value: visitors });
 
   for (let i = 0; i < channelCount; i += 1) {
     const label = text(form, `channel_${i}_label`);
@@ -95,7 +150,11 @@ export async function saveMonth(clientId: string, form: FormData) {
     if (spend) rows.push({ channel: label, metricKey: "spend", value: spend });
   }
 
-  await db.delete(facts).where(and(eq(facts.clientId, clientId), eq(facts.period, period)));
+  // Only hand-typed figures are replaced. Numbers a connector pulled stay: the
+  // form does not show them, so saving it must not erase them.
+  await db
+    .delete(facts)
+    .where(and(eq(facts.clientId, clientId), eq(facts.period, period), eq(facts.source, "manual")));
   if (rows.length > 0) {
     await db.insert(facts).values(
       rows.map((row) => ({
@@ -115,23 +174,20 @@ export async function saveMonth(clientId: string, form: FormData) {
     .where(and(eq(reports.clientId, clientId), eq(reports.period, period)))
     .limit(1);
 
+  // A report keeps the comparison it was given: saving the figures again
+  // must not quietly switch a year-on-year report back to last month.
+  const mode = existing.length === 0 ? "month" : comparisonOf(existing[0]);
+  const comparison = comparisonFor(period, mode);
+  const labels = {
+    comparedTo: comparison.comparedTo,
+    periodLabel: text(form, "periodLabel") || comparison.periodLabel,
+    comparedLabel: text(form, "comparedLabel") || comparison.comparedLabel,
+  };
+
   if (existing.length === 0) {
-    await db.insert(reports).values({
-      clientId,
-      period,
-      comparedTo,
-      periodLabel: text(form, "periodLabel") || monthName(period),
-      comparedLabel: text(form, "comparedLabel") || monthName(comparedTo),
-    });
+    await db.insert(reports).values({ clientId, period, ...labels });
   } else {
-    await db
-      .update(reports)
-      .set({
-        comparedTo,
-        periodLabel: text(form, "periodLabel") || monthName(period),
-        comparedLabel: text(form, "comparedLabel") || monthName(comparedTo),
-      })
-      .where(eq(reports.id, existing[0].id));
+    await db.update(reports).set(labels).where(eq(reports.id, existing[0].id));
   }
 
   revalidatePath(`/clients/${clientId}`);

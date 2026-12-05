@@ -54,10 +54,10 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
     if (jar.get(cookieName(token))?.value !== report.sharePasswordHash) {
       return (
         <div style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <form action={unlock} style={{ ...formCard, width: "100%", maxWidth: 360 }}>
-            <h1 style={{ fontSize: 24 }}>This report is protected</h1>
-            <p style={{ margin: "8px 0 18px", fontSize: 15, color: "var(--muted)" }}>
-              Enter the passphrase you were sent.
+          <form action={unlock} style={{ ...formCard, width: "100%", maxWidth: 400, padding: "28px 32px", boxShadow: "var(--shadow)", borderColor: "transparent" }}>
+            <h1 style={{ fontSize: 26 }}>This report is protected</h1>
+            <p style={{ margin: "8px 0 20px", fontSize: 15, color: "var(--body)" }}>
+              Enter the passphrase you were sent with the link.
             </p>
             <input type="hidden" name="token" value={token} />
             <Field name="passphrase" label="Passphrase" type="password" required />

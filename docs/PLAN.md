@@ -112,7 +112,8 @@ with progress · white-label branding · the report · AI drafting with the
 figures-only guardrail · share links with an active switch, optional passphrase
 and a PDF toggle · "opened" tracking on share links (time only, preview bots
 and the agency's own visits ignored) · a ready WhatsApp message with the link ·
-agency logo on reports · PDF export · password auth · Google Ads and Meta connectors
+agency logo on reports · compare with last month or the same month last year ·
+Google Analytics visitors via a service account · PDF export · password auth · Google Ads and Meta connectors
 awaiting approval.
 
 39 end-to-end checks, run against rendered HTML and a real Chrome-printed PDF.

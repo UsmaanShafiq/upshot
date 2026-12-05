@@ -11,14 +11,15 @@
  * — a partial report that names its gap beats no report.
  */
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { adAccounts, facts } from "@/db/schema";
+import { ga4 } from "./ga4";
 import { googleAds } from "./google-ads";
 import { metaAds } from "./meta";
 import { NotAuthorised, type Connector } from "./types";
 
-export const CONNECTORS: Connector[] = [googleAds, metaAds];
+export const CONNECTORS: Connector[] = [googleAds, metaAds, ga4];
 
 export function connectorFor(provider: string): Connector | undefined {
   return CONNECTORS.find((connector) => connector.provider === provider);
@@ -47,13 +48,26 @@ export async function syncAccount(accountId: string, period: string): Promise<Sy
       .delete(facts)
       .where(and(eq(facts.clientId, account.clientId), eq(facts.period, period), eq(facts.accountId, account.id)));
 
+    if (connector.replacesManual?.length) {
+      await db
+        .delete(facts)
+        .where(
+          and(
+            eq(facts.clientId, account.clientId),
+            eq(facts.period, period),
+            eq(facts.source, "manual"),
+            inArray(facts.metricKey, connector.replacesManual),
+          ),
+        );
+    }
+
     if (values.length > 0) {
       await db.insert(facts).values(
         values.map((value) => ({
           clientId: account.clientId,
           accountId: account.id,
           period,
-          channel: account.label,
+          channel: connector.siteWide ? null : account.label,
           metricKey: value.metricKey,
           value: String(value.value),
           source: account.provider,

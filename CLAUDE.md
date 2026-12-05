@@ -90,6 +90,14 @@ in the Cloud Console with brand verification first). Meta needs app review for
 **Neither application has been submitted.** This is the critical path and it is
 not a code problem. Do not build around it.
 
+**Google Analytics (GA4) is not blocked.** It uses a service account
+(`src/connectors/google-service-account.ts`), which needs no Google approval:
+the key goes in `GOOGLE_SERVICE_ACCOUNT_JSON` and the account's email is added
+as Viewer on each property. Setup in `docs/GA4.md`; `npm run test:ga4` runs it
+against a fake Google. A successful pull replaces typed visitors; a failed one
+replaces nothing. Search Console is left out on purpose: it is not one of the
+four numbers.
+
 ## Design
 
 The client report follows the approved **S8 "this month vs last month"** design.

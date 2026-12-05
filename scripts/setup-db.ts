@@ -42,7 +42,8 @@ async function run(exec: Runner) {
 }
 
 /**
- * Joe's Bakery: twelve months of visitors, four of ads, internally consistent
+ * Joe's Bakery: thirteen months of visitors, five of ads (last October
+ * included, for the year-on-year comparison), internally consistent
  * (channel totals reconcile). The October report carries sample words so the
  * design can be reviewed; they are what a person would type, not a draft.
  */
@@ -56,6 +57,11 @@ values ('11111111-1111-4111-8111-111111111111', 'Joe''s Bakery', 'Bakery · Boca
 on conflict do nothing;
 
 insert into facts (client_id, period, channel, metric_key, value, source) values
+  ('11111111-1111-4111-8111-111111111111','2025-10-01',null,'visitors',6600,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2025-10-01','Google Ads','orders',64,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2025-10-01','Google Ads','spend',1150,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2025-10-01','Facebook and Instagram','orders',30,'manual'),
+  ('11111111-1111-4111-8111-111111111111','2025-10-01','Facebook and Instagram','spend',690,'manual'),
   ('11111111-1111-4111-8111-111111111111','2025-11-01',null,'visitors',7200,'manual'),
   ('11111111-1111-4111-8111-111111111111','2025-12-01',null,'visitors',7600,'manual'),
   ('11111111-1111-4111-8111-111111111111','2026-01-01',null,'visitors',6900,'manual'),

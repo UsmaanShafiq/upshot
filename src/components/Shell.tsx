@@ -67,9 +67,9 @@ export function Shell({ children, active }: { children: React.ReactNode; active?
 }
 
 /** Two bars, last month and this month: the comparison the whole tool is about. */
-function Mark() {
+export function Mark({ size = 24 }: { size?: number }) {
   return (
-    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <rect x={3} y={10} width={7} height={11} rx={2} fill="var(--grey-bar)" />
       <rect x={14} y={3} width={7} height={18} rx={2} fill="var(--blue)" />
     </svg>

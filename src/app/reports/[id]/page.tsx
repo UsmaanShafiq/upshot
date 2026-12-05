@@ -21,7 +21,7 @@ import { timeAgo } from "@/server/share";
 import { AlertList } from "@/components/Alerts";
 import { detectAlerts } from "@/domain/alerts";
 import { assembleReport } from "@/server/assemble";
-import { draftWords, saveShareOptions, saveWords, toggleShare } from "@/server/actions";
+import { draftWords, saveShareOptions, saveWords, setComparison, toggleShare } from "@/server/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +47,14 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const share = toggleShare.bind(null, id, !report.shareEnabled);
   const shareOptions = saveShareOptions.bind(null, id);
   const approved = report.status === "approved";
+
+  const period = String(report.period);
+  const lastYear = new Date(`${period}T00:00:00Z`);
+  lastYear.setUTCFullYear(lastYear.getUTCFullYear() - 1);
+  const comparesYear = String(report.comparedTo) === lastYear.toISOString().slice(0, 10);
+  const compareMonth = setComparison.bind(null, id, "month");
+  const compareYear = setComparison.bind(null, id, "year");
+  const comparedHasFigures = Object.keys(previousSpend).length > 0;
 
   const views = (await viewsFor([report.id])).get(report.id);
   const head = await headers();
@@ -94,6 +102,29 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           className="no-print editor-panel"
           style={{ flex: "0 0 420px", minWidth: 0, display: "flex", flexDirection: "column", gap: 16, position: "sticky", top: 88 }}
         >
+          <section style={panel}>
+            <h2 style={{ fontSize: 18 }}>Compare with</h2>
+            <div role="group" aria-label="Compare with" style={{ display: "flex", gap: 4, marginTop: 12, padding: 4, borderRadius: 12, background: "var(--field)", border: "1px solid var(--line)" }}>
+              <form action={compareMonth} style={{ flex: 1 }}>
+                <button type="submit" aria-pressed={!comparesYear} style={segment(!comparesYear)}>
+                  Last month
+                </button>
+              </form>
+              <form action={compareYear} style={{ flex: 1 }}>
+                <button type="submit" aria-pressed={comparesYear} style={segment(comparesYear)}>
+                  Same month last year
+                </button>
+              </form>
+            </div>
+            <p style={{ margin: "12px 0 0", fontSize: 14, lineHeight: 1.5, color: comparedHasFigures ? "var(--body)" : "var(--ink-orange)" }}>
+              {comparedHasFigures
+                ? comparesYear
+                  ? "Fairer for seasonal months. If you switched, check the words below still match."
+                  : "The usual comparison."
+                : `No figures for ${report.comparedLabel} yet, so there is nothing to compare with. Add them on the client page.`}
+            </p>
+          </section>
+
           {alerts.length > 0 && (
             <section style={{ ...panel, background: "#fffaf3", borderColor: "#f2dec4" }}>
               <h2 style={{ fontSize: 18 }}>Worth a look before you send</h2>
@@ -284,6 +315,21 @@ const panel: React.CSSProperties = {
   borderRadius: "var(--r-lg)",
   padding: "20px 24px 24px",
 };
+
+function segment(on: boolean): React.CSSProperties {
+  return {
+    width: "100%",
+    fontSize: 14,
+    fontWeight: on ? 600 : 500,
+    color: on ? "var(--ink)" : "var(--body)",
+    background: on ? "var(--card)" : "transparent",
+    border: on ? "1px solid var(--line)" : "1px solid transparent",
+    boxShadow: on ? "0 1px 2px rgba(3, 52, 121, 0.06)" : "none",
+    borderRadius: 8,
+    padding: "8px 8px",
+    cursor: "pointer",
+  };
+}
 
 function StatusPill({ approved }: { approved: boolean }) {
   return (
